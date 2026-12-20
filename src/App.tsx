@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useGame } from './game/useGame'
+import { useI18n } from './i18n'
 import { Board } from './screens/Board'
+import { Draft } from './screens/Draft'
+import { Final } from './screens/Final'
 import { Home } from './screens/Home'
 import { Pick } from './screens/Pick'
 import { Results } from './screens/Results'
 import { Setup } from './screens/Setup'
+import { Store } from './screens/Store'
 import { setSoundEnabled } from './sound'
+import { useWallet } from './store/wallet'
 
 type View = 'home' | 'setup' | 'game'
 
@@ -29,10 +34,19 @@ function useWakeLock(on: boolean) {
 
 export default function App() {
   const { state, dispatch, undo, canUndo } = useGame()
+  const wallet = useWallet()
+  const { t } = useI18n()
   const [view, setView] = useState<View>('home')
+  const [store, setStore] = useState(false)
 
-  useEffect(() => setSoundEnabled(state.settings.sound), [state.settings.sound])
-  useWakeLock(view === 'game' && state.phase === 'board')
+  useEffect(() => {
+    setSoundEnabled(state.settings.sound)
+  }, [state.settings.sound])
+  // Each screen starts at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [view, state.phase])
+  useWakeLock(view === 'game' && (state.phase === 'board' || state.phase === 'final'))
 
   const goHome = () => setView('home')
   const quit = () => {
@@ -40,8 +54,18 @@ export default function App() {
     setView('home')
   }
 
+  /** Building the board is where a game is paid for. */
+  const startBoard = () => {
+    if (!state.paid && !wallet.spend()) {
+      setStore(true)
+      return
+    }
+    dispatch({ type: 'buildBoard' })
+  }
+
+  let screen
   if (view === 'home') {
-    return (
+    screen = (
       <Home
         canResume={state.phase !== 'setup'}
         onNew={() => setView('setup')}
@@ -50,12 +74,10 @@ export default function App() {
         onSettings={(patch) => dispatch({ type: 'settings', patch })}
       />
     )
-  }
-
-  if (view === 'setup' || state.phase === 'setup') {
-    return (
+  } else if (view === 'setup' || state.phase === 'setup') {
+    screen = (
       <Setup
-        initialNames={state.teams.map((t) => t.name)}
+        initialNames={state.teams.map((tm) => tm.name)}
         onBack={goHome}
         onStart={(names) => {
           dispatch({ type: 'start', names })
@@ -63,14 +85,30 @@ export default function App() {
         }}
       />
     )
+  } else {
+    switch (state.phase) {
+      case 'draft':
+        screen = <Draft state={state} dispatch={dispatch} onBack={goHome} />
+        break
+      case 'pick':
+        screen = <Pick state={state} dispatch={dispatch} onBack={goHome} onStart={startBoard} credits={wallet.credits} />
+        break
+      case 'board':
+        screen = <Board state={state} dispatch={dispatch} undo={undo} canUndo={canUndo} onQuit={quit} />
+        break
+      case 'final':
+        screen = <Final state={state} dispatch={dispatch} />
+        break
+      case 'over':
+        screen = <Results state={state} onAgain={() => dispatch({ type: 'start', names: state.teams.map((tm) => tm.name) })} onHome={quit} />
+        break
+    }
   }
 
-  switch (state.phase) {
-    case 'pick':
-      return <Pick state={state} dispatch={dispatch} onBack={goHome} />
-    case 'board':
-      return <Board state={state} dispatch={dispatch} undo={undo} canUndo={canUndo} onQuit={quit} />
-    case 'over':
-      return <Results state={state} onAgain={() => dispatch({ type: 'start', names: state.teams.map((t) => t.name) })} onHome={quit} />
-  }
+  return (
+    <>
+      {screen}
+      <Store open={store} onClose={() => setStore(false)} reason={t('outOfGames')} onBought={startBoard} />
+    </>
+  )
 }

@@ -3,6 +3,8 @@ import { pack } from './helpers'
 export default pack(
   {
     id: 'food',
+    group: 'general',
+    hue: 15,
     glyph: '🍲',
     name: { ar: 'أكلات', en: 'Food' },
     blurb: { ar: 'أطباق ومكونات من العالم', en: 'Dishes and ingredients' },

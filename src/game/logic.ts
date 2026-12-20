@@ -1,14 +1,23 @@
-import { PACKS, packById } from '../packs'
+import { PACKS, packById, questionById } from '../packs'
 import { store } from '../storage'
-import type { Cell, GameState, LifelineId, Settings, Team } from '../types'
-import { TIERS } from '../types'
+import type { Cell, GameState, PowerId, Question, Settings, Team } from '../types'
+import { isPerformer, POWERS, POWERS_PER_TEAM, TIERS } from '../types'
 
 export const MIN_TEAMS = 2
 export const MAX_TEAMS = 4
 /** Questions per tier per category (two columns on the board). */
 export const PER_TIER = 2
 
-export const DEFAULT_SETTINGS: Settings = { askSeconds: 60, stealSeconds: 20, callSeconds: 30, sound: true }
+export const DEFAULT_SETTINGS: Settings = {
+  askSeconds: 60,
+  stealSeconds: 20,
+  callSeconds: 30,
+  performSeconds: 60,
+  sound: true,
+  finalRound: true,
+}
+
+export const DEFAULT_POWERS: PowerId[] = ['call', 'twice', 'pit']
 
 /** Every game has 6 categories with 2 teams, otherwise 2 per team. */
 export const categoriesPerTeam = (teams: number) => (teams === 2 ? 3 : 2)
@@ -24,32 +33,38 @@ export const initialState = (settings: Settings = DEFAULT_SETTINGS): GameState =
   cells: [],
   turn: 0,
   active: null,
+  final: null,
   settings,
+  paid: false,
 })
 
 export type Action =
   | { type: 'start'; names: string[] }
+  | { type: 'setPowers'; team: number; powers: PowerId[] }
+  | { type: 'confirmDraft' }
   | { type: 'pick'; packId: string }
   | { type: 'unpick' }
   | { type: 'randomFill' }
   | { type: 'buildBoard' }
   | { type: 'open'; cell: number }
+  | { type: 'begin' }
   | { type: 'cancel' }
-  | { type: 'lifeline'; id: LifelineId; target?: number }
+  | { type: 'power'; id: PowerId; target?: number }
   | { type: 'steal' }
   | { type: 'reveal' }
   | { type: 'award'; team: number }
   | { type: 'adjust'; team: number; delta: number }
   | { type: 'end' }
+  | { type: 'finalBet'; team: number; bet: number }
+  | { type: 'finalStart' }
+  | { type: 'finalReveal' }
+  | { type: 'finalMark'; team: number; right: boolean }
+  | { type: 'finalFinish' }
   | { type: 'settings'; patch: Partial<Settings> }
   | { type: 'reset' }
   | { type: 'restore'; state: GameState }
 
-const freshTeam = (name: string): Team => ({
-  name,
-  score: 0,
-  lifelines: { call: true, twice: true, pit: true },
-})
+const freshTeam = (name: string): Team => ({ name, score: 0, powers: [...DEFAULT_POWERS], used: [] })
 
 /* ---------- question history: avoid repeats across games on this device ---------- */
 
@@ -61,10 +76,10 @@ export const loadUsed = (): string[] => {
     return []
   }
 }
-const saveUsed = (ids: string[]) => store.set(USED_KEY, JSON.stringify(ids.slice(-2000)))
+const markUsed = (id: string) => store.set(USED_KEY, JSON.stringify([...loadUsed().filter((x) => x !== id), id].slice(-3000)))
 export const clearUsed = () => store.remove(USED_KEY)
 
-function shuffle<T>(arr: T[]): T[] {
+export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
@@ -73,25 +88,33 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-/** Two questions per tier per pack, preferring ones not played on this device. */
-export function buildCells(picks: string[], used: string[]): Cell[] {
+/** Fresh questions first (shuffled), then the ones played longest ago. */
+function rankQuestions(pool: Question[], used: string[]) {
   const usedSet = new Set(used)
+  const fresh = shuffle(pool.filter((q) => !usedSet.has(q.id)))
+  const stale = pool.filter((q) => usedSet.has(q.id)).sort((a, b) => used.indexOf(a.id) - used.indexOf(b.id))
+  return [...fresh, ...stale]
+}
+
+/** Two questions per tier per pack, preferring ones not played on this device. One golden tile. */
+export function buildCells(picks: string[], used: string[]): Cell[] {
   const cells: Cell[] = []
   for (const packId of picks) {
     const pack = packById(packId)
     if (!pack) continue
     const columns: Cell[][] = Array.from({ length: PER_TIER }, () => [])
     for (const tier of TIERS) {
-      const pool = pack.questions.filter((q) => q.points === tier)
-      const fresh = shuffle(pool.filter((q) => !usedSet.has(q.id)))
-      // Oldest-played first when we run out of fresh ones.
-      const stale = pool.filter((q) => usedSet.has(q.id)).sort((a, b) => used.indexOf(a.id) - used.indexOf(b.id))
-      const chosen = [...fresh, ...stale].slice(0, PER_TIER)
-      chosen.forEach((q, col) => columns[col].push({ packId, questionId: q.id, points: tier, result: null }))
+      const chosen = rankQuestions(
+        pack.questions.filter((q) => q.points === tier),
+        used,
+      ).slice(0, PER_TIER)
+      chosen.forEach((q, col) => columns[col].push({ packId, questionId: q.id, points: tier, golden: false, result: null }))
     }
     // Layout per category: column A (200,400,600) then column B (200,400,600).
     columns.forEach((col) => cells.push(...col))
   }
+  const candidates = cells.map((c, i) => (c.points >= 400 ? i : -1)).filter((i) => i >= 0)
+  if (candidates.length) cells[candidates[Math.floor(Math.random() * candidates.length)]].golden = true
   return cells
 }
 
@@ -103,12 +126,55 @@ export function freshCount(packId: string, used: string[]): number {
   return pack.questions.filter((q) => !usedSet.has(q.id)).length
 }
 
+/** A replacement question for Swap: same category and tier, not on the board. */
+export function swapCandidate(s: GameState, cellIdx: number): string | undefined {
+  const cell = s.cells[cellIdx]
+  const pack = packById(cell.packId)
+  if (!pack) return undefined
+  const onBoard = new Set(s.cells.map((c) => c.questionId))
+  return rankQuestions(
+    pack.questions.filter((q) => q.points === cell.points && !onBoard.has(q.id)),
+    loadUsed(),
+  )[0]?.id
+}
+
+function pickFinalQuestion(s: GameState): string | undefined {
+  const onBoard = new Set(s.cells.map((c) => c.questionId))
+  const ok = (q: Question) => q.points === 600 && (q.kind === 'text' || q.kind === 'choice') && !onBoard.has(q.id)
+  const fromPicks = s.picks.flatMap((id) => packById(id)?.questions ?? []).filter(ok)
+  const pool = fromPicks.length ? fromPicks : PACKS.flatMap((p) => p.questions).filter(ok)
+  return rankQuestions(pool, loadUsed())[0]?.id
+}
+
+/** Highest a team may wager in the final round. */
+export const maxBet = (t: Team) => Math.max(t.score, 600)
+
+/** Points a team would get for the active question. */
+export function awardValue(s: GameState, team: number): number {
+  if (!s.active) return 0
+  const cell = s.cells[s.active.cell]
+  let pts = cell.points * (cell.golden ? 2 : 1)
+  if (team === s.turn && s.active.on.includes('double')) pts *= 2
+  return pts
+}
+
+export const powerAvailable = (t: Team, id: PowerId) => t.powers.includes(id) && !t.used.includes(id)
+
 /* ---------- reducer ---------- */
 
 export function reducer(s: GameState, a: Action): GameState {
   switch (a.type) {
     case 'start':
-      return { ...initialState(s.settings), phase: 'pick', teams: a.names.map(freshTeam) }
+      return { ...initialState(s.settings), phase: 'draft', teams: a.names.map(freshTeam) }
+
+    case 'setPowers': {
+      const powers = a.powers.filter((p) => POWERS.includes(p)).slice(0, POWERS_PER_TEAM)
+      return { ...s, teams: s.teams.map((t, i) => (i === a.team ? { ...t, powers } : t)) }
+    }
+
+    case 'confirmDraft':
+      if (s.teams.some((t) => t.powers.length !== POWERS_PER_TEAM)) return s
+      return { ...s, phase: 'pick' }
 
     case 'pick': {
       if (s.picks.includes(a.packId) || s.picks.length >= categoriesNeeded(s.teams.length)) return s
@@ -126,89 +192,113 @@ export function reducer(s: GameState, a: Action): GameState {
 
     case 'buildBoard': {
       if (s.picks.length < categoriesNeeded(s.teams.length)) return s
-      return { ...s, phase: 'board', cells: buildCells(s.picks, loadUsed()), turn: 0, active: null }
+      return { ...s, phase: 'board', cells: buildCells(s.picks, loadUsed()), turn: 0, active: null, paid: true }
     }
 
     case 'open': {
       const cell = s.cells[a.cell]
       if (!cell || cell.result !== null || s.active) return s
-      return { ...s, active: { cell: a.cell, stage: 'ask', call: false, twice: false, pitTarget: null } }
+      const q = questionById(cell.questionId)
+      return { ...s, active: { cell: a.cell, stage: q && isPerformer(q.kind) ? 'brief' : 'ask', on: [], pitTarget: null } }
     }
+
+    case 'begin':
+      return s.active?.stage === 'brief' ? { ...s, active: { ...s.active, stage: 'ask' } } : s
 
     case 'cancel': {
       if (!s.active) return s
-      // Give back any lifelines switched on for this question.
-      const { call, twice, pitTarget } = s.active
-      const teams = s.teams.map((t, i) =>
-        i === s.turn
-          ? {
-              ...t,
-              lifelines: {
-                call: t.lifelines.call || call,
-                twice: t.lifelines.twice || twice,
-                pit: t.lifelines.pit || pitTarget !== null,
-              },
-            }
-          : t,
-      )
+      // Give back power-ups switched on for this question (except Swap, which already changed the board).
+      const refund: PowerId[] = s.active.on.filter((p) => p !== 'swap')
+      const teams = s.teams.map((t, i) => (i === s.turn ? { ...t, used: t.used.filter((p) => !refund.includes(p)) } : t))
       return { ...s, teams, active: null }
     }
 
-    case 'lifeline': {
-      if (!s.active || s.active.stage !== 'ask') return s
+    case 'power': {
+      const act = s.active
+      if (!act || (act.stage !== 'ask' && act.stage !== 'brief')) return s
       const team = s.teams[s.turn]
-      if (!team.lifelines[a.id]) return s
-      let active = s.active
-      if (a.id === 'call') active = { ...active, call: true }
-      if (a.id === 'twice') active = { ...active, twice: true }
+      if (!powerAvailable(team, a.id)) return s
+      let active = { ...act, on: [...act.on, a.id] }
+      let cells = s.cells
       if (a.id === 'pit') {
         const target = a.target ?? (s.teams.length === 2 ? 1 - s.turn : undefined)
         if (target === undefined || target === s.turn) return s
         active = { ...active, pitTarget: target }
       }
-      const teams = s.teams.map((t, i) => (i === s.turn ? { ...t, lifelines: { ...t.lifelines, [a.id]: false } } : t))
-      return { ...s, teams, active }
+      if (a.id === 'swap') {
+        const next = swapCandidate(s, act.cell)
+        if (!next) return s
+        cells = s.cells.map((c, i) => (i === act.cell ? { ...c, questionId: next } : c))
+        const q = questionById(next)
+        active = { ...active, stage: q && isPerformer(q.kind) ? 'brief' : 'ask' }
+      }
+      const teams = s.teams.map((t, i) => (i === s.turn ? { ...t, used: [...t.used, a.id] } : t))
+      return { ...s, teams, cells, active }
     }
 
     case 'steal':
-      return s.active ? { ...s, active: { ...s.active, stage: 'steal' } } : s
+      if (!s.active || s.active.on.includes('shield')) return s
+      return { ...s, active: { ...s.active, stage: 'steal' } }
 
     case 'reveal':
       return s.active ? { ...s, active: { ...s.active, stage: 'answer' } } : s
 
     case 'award': {
       if (!s.active) return s
-      const cell = s.cells[s.active.cell]
-      const pts = cell.points
-      const { pitTarget } = s.active
+      const act = s.active
+      const cell = s.cells[act.cell]
+      const pts = a.team >= 0 ? awardValue(s, a.team) : 0
       const teams = s.teams.map((t, i) => {
         let score = t.score
         if (i === a.team) score += pts
         // The Pit: only bites if the team that used it answers correctly.
-        if (pitTarget !== null && a.team === s.turn && i === pitTarget) score -= pts
+        if (act.pitTarget !== null && a.team === s.turn && i === act.pitTarget) score -= pts
         return { ...t, score }
       })
-      const cells = s.cells.map((c, i) => (i === s.active!.cell ? { ...c, result: a.team } : c))
-      saveUsed([...loadUsed().filter((id) => id !== cell.questionId), cell.questionId])
+      const cells = s.cells.map((c, i) => (i === act.cell ? { ...c, result: a.team } : c))
+      markUsed(cell.questionId)
       const done = cells.every((c) => c.result !== null)
-      return {
-        ...s,
-        teams,
-        cells,
-        active: null,
-        turn: (s.turn + 1) % s.teams.length,
-        phase: done ? 'over' : s.phase,
-      }
+      const next: GameState = { ...s, teams, cells, active: null, turn: (s.turn + 1) % s.teams.length }
+      return done ? reducer(next, { type: 'end' }) : next
     }
 
     case 'adjust':
+      return { ...s, teams: s.teams.map((t, i) => (i === a.team ? { ...t, score: t.score + a.delta } : t)) }
+
+    case 'end': {
+      const questionId = s.settings.finalRound ? pickFinalQuestion(s) : undefined
+      if (!questionId) return { ...s, active: null, phase: 'over' }
       return {
         ...s,
-        teams: s.teams.map((t, i) => (i === a.team ? { ...t, score: t.score + a.delta } : t)),
+        active: null,
+        phase: 'final',
+        final: { questionId, stage: 'wager', bets: s.teams.map(() => 0), results: s.teams.map(() => null) },
       }
+    }
 
-    case 'end':
-      return { ...s, active: null, phase: 'over' }
+    case 'finalBet': {
+      if (!s.final || s.final.stage !== 'wager') return s
+      const bet = Math.max(0, Math.min(maxBet(s.teams[a.team]), a.bet))
+      return { ...s, final: { ...s.final, bets: s.final.bets.map((b, i) => (i === a.team ? bet : b)) } }
+    }
+
+    case 'finalStart':
+      return s.final ? { ...s, final: { ...s.final, stage: 'ask' } } : s
+
+    case 'finalReveal':
+      return s.final ? { ...s, final: { ...s.final, stage: 'answer' } } : s
+
+    case 'finalMark':
+      if (!s.final) return s
+      return { ...s, final: { ...s.final, results: s.final.results.map((r, i) => (i === a.team ? a.right : r)) } }
+
+    case 'finalFinish': {
+      const f = s.final
+      if (!f || f.results.some((r) => r === null)) return s
+      markUsed(f.questionId)
+      const teams = s.teams.map((t, i) => ({ ...t, score: t.score + (f.results[i] ? f.bets[i] : -f.bets[i]) }))
+      return { ...s, teams, final: { ...f, stage: 'done' }, phase: 'over' }
+    }
 
     case 'settings':
       return { ...s, settings: { ...s.settings, ...a.patch } }
@@ -221,9 +311,5 @@ export function reducer(s: GameState, a: Action): GameState {
   }
 }
 
-/** Points the Pit would take for the active question, for display. */
-export const activePoints = (s: GameState) => (s.active ? s.cells[s.active.cell].points : 0)
-
 /** Ranking: indices of teams sorted by score, best first. */
-export const ranking = (s: GameState) =>
-  s.teams.map((_, i) => i).sort((a, b) => s.teams[b].score - s.teams[a].score)
+export const ranking = (s: GameState) => s.teams.map((_, i) => i).sort((a, b) => s.teams[b].score - s.teams[a].score)

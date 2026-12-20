@@ -3,6 +3,8 @@ import { pack } from './helpers'
 export default pack(
   {
     id: 'space',
+    group: 'science',
+    hue: 240,
     glyph: '🪐',
     name: { ar: 'فضاء', en: 'Space' },
     blurb: { ar: 'كواكب ورحلات ورواد', en: 'Planets, missions, astronauts' },

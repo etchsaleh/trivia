@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Icon } from '../components/Icon'
 import { SaduBand } from '../components/SaduBand'
 import { Scoreboard } from '../components/Scoreboard'
@@ -40,6 +41,19 @@ export function Board({ state, dispatch, undo, canUndo, onQuit }: Props) {
   const [confirm, setConfirm] = useState<'end' | 'quit' | null>(null)
   const perPack = TIERS.length * PER_TIER
 
+  /** Open a question, zooming from the tile where the browser supports view transitions. */
+  const open = (cell: number, el: HTMLElement) => {
+    sfx.open()
+    const go = () => dispatch({ type: 'open', cell })
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
+    if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go()
+    el.style.viewTransitionName = 'qv'
+    doc.startViewTransition(() => {
+      el.style.viewTransitionName = ''
+      flushSync(go)
+    })
+  }
+
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen()
     else void document.documentElement.requestFullscreen?.().catch(() => {})
@@ -60,7 +74,7 @@ export function Board({ state, dispatch, undo, canUndo, onQuit }: Props) {
         </div>
       </header>
 
-      <p className="turn-banner" aria-live="polite">
+      <p className="turn-banner" aria-live="polite" key={`turn-${state.turn}`}>
         <strong>{t('turnOf', { team: state.teams[state.turn].name })}</strong>
         <span>{t('pickQuestion')}</span>
       </p>
@@ -87,13 +101,15 @@ export function Board({ state, dispatch, undo, canUndo, onQuit }: Props) {
                     return (
                       <button
                         key={idx}
-                        className={`tile ${done ? 'is-done' : ''} ${c.result === -1 ? 'is-void' : ''}`}
-                        style={done && c.result! >= 0 ? ({ ['--won' as string]: teamColor(c.result!) } as React.CSSProperties) : undefined}
+                        className={`tile ${done ? 'is-done' : ''} ${c.result === -1 ? 'is-void' : ''} ${done && c.golden ? 'is-golden' : ''}`}
+                        style={
+                          {
+                            ['--i' as string]: pi * 3 + row + col,
+                            ...(done && c.result! >= 0 ? { ['--won' as string]: teamColor(c.result!) } : {}),
+                          } as React.CSSProperties
+                        }
                         disabled={done}
-                        onClick={() => {
-                          sfx.open()
-                          dispatch({ type: 'open', cell: idx })
-                        }}
+                        onClick={(e) => open(idx, e.currentTarget)}
                         aria-label={`${pick(pack.name)} ${num(c.points)}${done ? ` (${c.result! >= 0 ? state.teams[c.result!].name : t('nobody')})` : ''}`}
                       >
                         {num(c.points)}
@@ -107,7 +123,7 @@ export function Board({ state, dispatch, undo, canUndo, onQuit }: Props) {
         })}
       </div>
 
-      {state.active && <Question key={state.active.cell} state={state} dispatch={dispatch} />}
+      {state.active && <Question key={`q-${state.active.cell}`} state={state} dispatch={dispatch} />}
 
       <Sheet open={menu} onClose={() => setMenu(false)} title={t('menu')}>
         <div className="menu">

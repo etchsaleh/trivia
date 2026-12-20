@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
+import { Confetti } from '../components/fx'
 import { Icon } from '../components/Icon'
+import { POWER_ICONS } from '../components/powers'
 import { SaduBand } from '../components/SaduBand'
-import { LIFELINE_ICONS } from '../components/Scoreboard'
 import { Sheet } from '../components/Sheet'
-import { teamStyle } from '../components/teamColors'
+import { teamColor, teamStyle } from '../components/teamColors'
 import { useCountdown } from '../components/useCountdown'
-import type { Action } from '../game/logic'
+import { awardValue, powerAvailable, swapCandidate, type Action } from '../game/logic'
 import { useI18n } from '../i18n'
 import { packById, questionById } from '../packs'
 import { sfx } from '../sound'
-import type { GameState, LifelineId } from '../types'
+import type { GameState, PowerId } from '../types'
+import { isPerformer } from '../types'
+import { ChoiceView, CluesView, DrawPad, EmojiView, FlagView, OrderView, Peek, TuneView } from './kinds'
 
 interface Props {
   state: GameState
@@ -17,20 +20,42 @@ interface Props {
 }
 
 export function Question({ state, dispatch }: Props) {
-  const { t, pick, num } = useI18n()
+  const { t, pick, num, power, powerDesc } = useI18n()
   const active = state.active!
   const cell = state.cells[active.cell]
   const q = questionById(cell.questionId)!
   const pack = packById(cell.packId)!
   const turnTeam = state.teams[state.turn]
+  const performer = isPerformer(q.kind)
   const [pitChooser, setPitChooser] = useState(false)
   const [timeUp, setTimeUp] = useState(false)
+  const [splash, setSplash] = useState(cell.golden)
+  const [burst, setBurst] = useState(0)
+  const [burstColor, setBurstColor] = useState<string[]>([])
 
-  const mode = active.stage === 'steal' ? 'steal' : active.call ? 'call' : 'ask'
-  const seconds = mode === 'steal' ? state.settings.stealSeconds : mode === 'call' ? state.settings.callSeconds : state.settings.askSeconds
-  const timerKey = `${active.cell}-${mode}`
+  const stage = active.stage
+  const revealed = stage === 'answer'
+  const mode = stage === 'steal' ? 'steal' : active.on.includes('call') ? 'call' : performer ? 'perform' : 'ask'
+  const seconds =
+    mode === 'steal'
+      ? state.settings.stealSeconds
+      : mode === 'call'
+        ? state.settings.callSeconds
+        : mode === 'perform'
+          ? state.settings.performSeconds
+          : state.settings.askSeconds
+  const timerKey = `${active.cell}-${q.id}-${mode}-${stage === 'brief' ? 'brief' : 'run'}`
 
-  useEffect(() => setTimeUp(false), [timerKey])
+  useEffect(() => {
+    setTimeUp(false)
+  }, [timerKey])
+
+  useEffect(() => {
+    if (!cell.golden) return
+    sfx.golden()
+    const id = setTimeout(() => setSplash(false), 1700)
+    return () => clearTimeout(id)
+  }, [cell.golden])
 
   const timer = useCountdown(
     seconds,
@@ -44,39 +69,49 @@ export function Question({ state, dispatch }: Props) {
     },
   )
 
-  // Stop the clock once the answer is shown.
+  // The clock waits during the brief and stops once the answer is shown.
   const { setRunning } = timer
   useEffect(() => {
-    if (active.stage === 'answer') setRunning(false)
-  }, [active.stage, setRunning])
+    if (stage === 'answer' || stage === 'brief') setRunning(false)
+  }, [stage, setRunning, timerKey])
 
   const secsLeft = Math.ceil(timer.remaining / 1000)
-  const urgent = secsLeft <= 10 && active.stage !== 'answer'
+  const urgent = secsLeft <= 10 && !revealed
+  const shield = active.on.includes('shield')
+  const twoTeams = state.teams.length === 2
 
-  const stealLabel =
-    state.teams.length === 2 ? t('stealFor', { team: state.teams[1 - state.turn].name }) : t('stealForAll')
+  const stealLabel = twoTeams ? t('stealFor', { team: state.teams[1 - state.turn].name }) : t('stealForAll')
 
-  const useLifeline = (id: LifelineId) => {
-    if (id === 'pit' && state.teams.length > 2) {
+  const usePower = (id: PowerId) => {
+    if (id === 'pit' && !twoTeams) {
       setPitChooser(true)
       return
     }
-    sfx.tap()
-    dispatch({ type: 'lifeline', id })
+    sfx.power()
+    dispatch({ type: 'power', id })
   }
 
   const award = (team: number) => {
-    if (team >= 0) sfx.correct()
-    else sfx.wrong()
-    dispatch({ type: 'award', team })
+    if (team >= 0) {
+      sfx.correct()
+      setBurstColor([teamColor(team).replace(/var\((--[\w-]+)\)/, (_, v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim()), '#f4ead8', '#eba53a'])
+      setBurst(Date.now())
+      // Let the burst start before the view closes.
+      setTimeout(() => dispatch({ type: 'award', team }), 450)
+    } else {
+      sfx.wrong()
+      dispatch({ type: 'award', team })
+    }
   }
 
   const timerColor = mode === 'steal' ? 'var(--lagoon)' : mode === 'call' ? 'var(--saffron)' : 'var(--madder)'
+  const pillTeam = stage === 'steal' && twoTeams ? 1 - state.turn : state.turn
+  const performPrompt = performer ? t(`kindPrompt_${q.kind}` as 'kindPrompt_act') : ''
 
   return (
-    <div className={`qv stage-${active.stage}`} role="dialog" aria-modal="true" aria-label={pick(q.q)}>
+    <div className={`qv stage-${stage} kind-${q.kind} ${cell.golden ? 'is-golden' : ''}`} role="dialog" aria-modal="true" aria-label={pick(pack.name)}>
       <header className="qv__head">
-        {active.stage === 'ask' ? (
+        {stage === 'ask' || stage === 'brief' ? (
           <button className="iconbtn" onClick={() => dispatch({ type: 'cancel' })} aria-label={t('backToBoard')}>
             <Icon name="close" />
           </button>
@@ -84,36 +119,103 @@ export function Question({ state, dispatch }: Props) {
           <span className="iconbtn-placeholder" />
         )}
         <div className="qv__meta">
-          <span className="qv__cat">{pick(pack.name)}</span>
+          <span className="qv__cat">
+            {pack.glyph} {pick(pack.name)}
+          </span>
           <span className="qv__pts">
-            {num(cell.points)} <small>{t('points')}</small>
+            {num(cell.points * (cell.golden ? 2 : 1))} <small>{t('points')}</small>
           </span>
         </div>
-        <span className="pill pill--team" style={teamStyle(active.stage === 'steal' && state.teams.length === 2 ? 1 - state.turn : state.turn)}>
-          {active.stage === 'steal' ? t('stealOpen') : turnTeam.name}
+        <span className="pill pill--team" style={teamStyle(pillTeam)}>
+          {stage === 'steal' ? t('stealOpen') : turnTeam.name}
         </span>
       </header>
 
-      <section className="qv__main">
-        <p className="qv__q" dir="auto">
-          {pick(q.q)}
-        </p>
-        {q.image && <img className="qv__img" src={q.image} alt="" />}
+      {stage === 'brief' ? (
+        <section className="qv__main brief">
+          <p className="brief__title">{t('briefTitle')}</p>
+          <p className="muted">{t('briefHint')}</p>
+          <p className="brief__prompt">{performPrompt}</p>
+          <Peek secret={q.a} taboo={q.taboo} label={t('holdToPeek')} />
+          <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'begin' })}>
+            {t('startPerform')}
+          </button>
+        </section>
+      ) : (
+        <section className="qv__main">
+          {performer && (
+            <>
+              <p className="qv__prompt">{performPrompt}</p>
+              {q.kind === 'draw' && !revealed && <DrawPad />}
+              {q.kind !== 'draw' && !revealed && (
+                <div className="perform-icon" aria-hidden="true">
+                  {pack.glyph}
+                </div>
+              )}
+              {stage === 'ask' && <Peek secret={q.a} taboo={q.taboo} label={t('peekAgain')} />}
+            </>
+          )}
 
-        {active.stage === 'answer' && (
-          <div className="qv__answer" aria-live="assertive">
-            <SaduBand height={16} a="var(--saffron)" />
-            <span className="qv__answer-label">{t('answer')}</span>
-            <p dir="auto">{pick(q.a)}</p>
-          </div>
-        )}
-      </section>
+          {!performer && q.kind === 'flag' && (
+            <>
+              <p className="qv__prompt">{q.q ? pick(q.q) : t('flagPrompt')}</p>
+              <FlagView code={q.flag!} full={revealed} />
+            </>
+          )}
 
-      {active.stage !== 'answer' && (
+          {!performer && q.kind === 'tune' && (
+            <>
+              <p className="qv__prompt">{t('tunePrompt')}</p>
+              <TuneView tuneId={q.tune!} />
+            </>
+          )}
+
+          {!performer && q.kind === 'emoji' && (
+            <>
+              {q.q && <p className="qv__prompt">{pick(q.q)}</p>}
+              <EmojiView emoji={q.emoji!} />
+            </>
+          )}
+
+          {!performer && q.kind === 'clues' && (
+            <>
+              {q.q && <p className="qv__prompt">{pick(q.q)}</p>}
+              <CluesView clues={q.clues ?? []} all={revealed} />
+            </>
+          )}
+
+          {['text', 'choice', 'order', 'closest', 'image', 'video'].includes(q.kind) && q.q && (
+            <p className="qv__q" dir="auto">
+              {pick(q.q)}
+            </p>
+          )}
+          {q.kind === 'choice' && q.options && <ChoiceView options={q.options} answer={q.a} revealed={revealed} />}
+          {q.kind === 'order' && q.options && <OrderView items={q.options} revealed={revealed} />}
+          {q.kind === 'closest' && !revealed && <p className="muted">{t('closestHint')}</p>}
+          {q.image && <img className="qv__img" src={q.image} alt="" />}
+          {q.video && <video className="qv__img" src={q.video} controls playsInline />}
+
+          {revealed && q.kind !== 'order' && (
+            <div className="qv__answer" aria-live="assertive">
+              <SaduBand height={16} a="var(--saffron)" />
+              <span className="qv__answer-label">{t('answer')}</span>
+              <p dir="auto">{pick(q.a)}</p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {stage !== 'answer' && stage !== 'brief' && (
         <section className={`timer ${urgent ? 'is-urgent' : ''} ${timeUp ? 'is-up' : ''}`} aria-label={`${secsLeft}`}>
           <div className="timer__row">
             <span className="timer__label">
-              {mode === 'steal' ? stealLabel : mode === 'call' ? t('callActive') : t('answeringNow', { team: turnTeam.name })}
+              {mode === 'steal'
+                ? stealLabel
+                : mode === 'call'
+                  ? t('callActive')
+                  : performer
+                    ? t('performing', { team: turnTeam.name })
+                    : t('answeringNow', { team: turnTeam.name })}
             </span>
             <span className="timer__num" aria-live="off">
               {timeUp ? t('timeUp') : num(secsLeft)}
@@ -131,75 +233,93 @@ export function Question({ state, dispatch }: Props) {
         </section>
       )}
 
-      {active.stage === 'ask' && (
-        <section className="lifelines" style={teamStyle(state.turn)} aria-label={t('lifelines')}>
-          {(['call', 'twice', 'pit'] as LifelineId[]).map((id) => {
-            const on = id === 'call' ? active.call : id === 'twice' ? active.twice : active.pitTarget !== null
-            const available = turnTeam.lifelines[id]
+      {(stage === 'ask' || stage === 'brief') && (
+        <section className="lifelines" style={teamStyle(state.turn)} aria-label={t('powers')}>
+          {turnTeam.powers.map((id) => {
+            const on = active.on.includes(id)
+            const available = powerAvailable(turnTeam, id) && (id !== 'swap' || !!swapCandidate(state, active.cell))
             return (
               <button
                 key={id}
                 className={`ll ${on ? 'is-on' : ''}`}
                 disabled={!available && !on}
                 aria-pressed={on}
-                onClick={() => available && useLifeline(id)}
-                title={t(`ll_${id}_d` as 'll_call_d', { n: state.settings.callSeconds })}
+                onClick={() => available && usePower(id)}
+                title={powerDesc(id, state.settings.callSeconds)}
               >
-                <Icon name={LIFELINE_ICONS[id]} size={20} />
-                <span>{t(`ll_${id}` as 'll_call')}</span>
+                <Icon name={POWER_ICONS[id]} size={20} />
+                <span>{power(id)}</span>
               </button>
             )
           })}
         </section>
       )}
 
-      {(active.twice || active.pitTarget !== null) && active.stage !== 'answer' && (
+      {(active.on.some((p) => p !== 'call' && p !== 'swap') || active.pitTarget !== null) && !revealed && (
         <div className="qv__flags">
-          {active.twice && <span className="pill">{t('twiceActive')}</span>}
+          {active.on.includes('twice') && <span className="pill">{t('twiceActive')}</span>}
+          {active.on.includes('double') && <span className="pill pill--gold">{t('doubleOn')}</span>}
+          {shield && <span className="pill">{t('shieldOn')}</span>}
           {active.pitTarget !== null && (
             <span className="pill pill--team" style={teamStyle(active.pitTarget)}>
-              {t('pitOn', { team: state.teams[active.pitTarget].name, pts: num(cell.points) })}
+              {t('pitOn', { team: state.teams[active.pitTarget].name })}
             </span>
           )}
         </div>
       )}
 
-      <footer className="dock qv__dock">
-        {active.stage === 'ask' && (
-          <div className="row">
-            <button className="btn btn--ghost" onClick={() => dispatch({ type: 'steal' })}>
-              {t('wrongSteal')}
-            </button>
-            <button className="btn btn--primary" onClick={() => dispatch({ type: 'reveal' })}>
+      {stage !== 'brief' && (
+        <footer className="dock qv__dock">
+          {stage === 'ask' &&
+            (shield ? (
+              <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'reveal' })}>
+                {t('showAnswer')}
+              </button>
+            ) : (
+              <div className="row">
+                <button className="btn btn--ghost" onClick={() => dispatch({ type: 'steal' })}>
+                  {t('wrongSteal')}
+                </button>
+                <button className="btn btn--primary" onClick={() => dispatch({ type: 'reveal' })}>
+                  {t('showAnswer')}
+                </button>
+              </div>
+            ))}
+          {stage === 'steal' && (
+            <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'reveal' })}>
               {t('showAnswer')}
             </button>
-          </div>
-        )}
-        {active.stage === 'steal' && (
-          <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'reveal' })}>
-            {t('showAnswer')}
-          </button>
-        )}
-        {active.stage === 'answer' && (
-          <>
-            <p className="dock__label">{t('whoGotIt')}</p>
-            <div className="award" data-n={state.teams.length + 1}>
-              {state.teams.map((team, i) => (
-                <button key={i} className="btn btn--team" style={teamStyle(i)} onClick={() => award(i)}>
-                  {team.name}
-                  <small>+{num(cell.points)}</small>
+          )}
+          {stage === 'answer' && (
+            <>
+              <p className="dock__label">{q.kind === 'closest' ? t('whoClosest') : t('whoGotIt')}</p>
+              <div className="award" data-n={state.teams.length + 1}>
+                {state.teams.map((team, i) => (
+                  <button key={i} className="btn btn--team" style={teamStyle(i)} onClick={() => award(i)} disabled={burst > 0}>
+                    {team.name}
+                    <small>+{num(awardValue(state, i))}</small>
+                  </button>
+                ))}
+                <button className="btn btn--ghost" onClick={() => award(-1)} disabled={burst > 0}>
+                  {t('nobody')}
                 </button>
-              ))}
-              <button className="btn btn--ghost" onClick={() => award(-1)}>
-                {t('nobody')}
-              </button>
-            </div>
-          </>
-        )}
-      </footer>
+              </div>
+            </>
+          )}
+        </footer>
+      )}
+
+      {splash && (
+        <div className="golden-splash" aria-live="assertive">
+          <span className="golden-splash__title">{t('golden')}</span>
+          <span className="golden-splash__sub">{t('goldenSub')}</span>
+        </div>
+      )}
+
+      <Confetti fire={burst} colors={burstColor} amount={90} />
 
       <Sheet open={pitChooser} onClose={() => setPitChooser(false)} title={t('pitWho')}>
-        <p className="sheet__text">{t('ll_pit_d')}</p>
+        <p className="sheet__text">{powerDesc('pit', 0)}</p>
         <div className="award">
           {state.teams.map((team, i) =>
             i === state.turn ? null : (
@@ -208,8 +328,8 @@ export function Question({ state, dispatch }: Props) {
                 className="btn btn--team"
                 style={teamStyle(i)}
                 onClick={() => {
-                  sfx.tap()
-                  dispatch({ type: 'lifeline', id: 'pit', target: i })
+                  sfx.power()
+                  dispatch({ type: 'power', id: 'pit', target: i })
                   setPitChooser(false)
                 }}
               >

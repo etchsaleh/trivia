@@ -3,6 +3,8 @@ import { pack } from './helpers'
 export default pack(
   {
     id: 'gulf',
+    group: 'gulf',
+    hue: 5,
     glyph: '🐪',
     name: { ar: 'الخليج والعرب', en: 'Gulf & Arab culture' },
     blurb: { ar: 'تراث وعادات وأماكن', en: 'Heritage, customs and places' },

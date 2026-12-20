@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n'
-import type { LifelineId, Team } from '../types'
-import { Icon, type IconName } from './Icon'
+import type { Team } from '../types'
+import { CountUp } from './fx'
+import { Icon } from './Icon'
+import { POWER_ICONS } from './powers'
 import { Sheet } from './Sheet'
 import { teamStyle } from './teamColors'
-
-export const LIFELINE_ICONS: Record<LifelineId, IconName> = { call: 'phone', twice: 'two', pit: 'pit' }
 
 interface Props {
   teams: Team[]
@@ -28,11 +28,13 @@ export function Scoreboard({ teams, turn, onAdjust }: Props) {
               aria-label={`${team.name}: ${num(team.score)}. ${onAdjust ? t('adjustScore') : ''}`}
             >
               <span className="score__name">{team.name}</span>
-              <span className="score__pts">{num(team.score)}</span>
+              <span className="score__pts">
+                <CountUp value={team.score} format={num} />
+              </span>
               <span className="score__ll" aria-hidden="true">
-                {(Object.keys(LIFELINE_ICONS) as LifelineId[]).map((id) => (
-                  <span key={id} className={team.lifelines[id] ? '' : 'is-used'}>
-                    <Icon name={LIFELINE_ICONS[id]} size={14} />
+                {team.powers.map((id) => (
+                  <span key={id} className={team.used.includes(id) ? 'is-used' : ''}>
+                    <Icon name={POWER_ICONS[id]} size={14} />
                   </span>
                 ))}
               </span>

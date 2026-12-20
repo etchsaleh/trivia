@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { Confetti } from '../components/fx'
 import { SaduBand } from '../components/SaduBand'
 import { teamColor, teamStyle } from '../components/teamColors'
 import { ranking } from '../game/logic'
@@ -20,8 +21,11 @@ export function Results({ state, onAgain, onHome }: Props) {
   const tie = winners.length > 1
   const lead = winners[0]
 
+  const [burst, setBurst] = useState(0)
   useEffect(() => {
     sfx.win()
+    const id = setTimeout(() => setBurst(Date.now()), 250)
+    return () => clearTimeout(id)
   }, [])
 
   return (
@@ -29,7 +33,17 @@ export function Results({ state, onAgain, onHome }: Props) {
       <section className="results__hero">
         <SaduBand height={36} a={tie ? 'var(--saffron)' : teamColor(lead)} />
         <p className="results__kicker">{tie ? t('tie') : t('winner')}</p>
-        <h1 className="results__name">{winners.map((i) => state.teams[i].name).join(' & ')}</h1>
+        <h1 className="results__name">
+          {winners
+            .map((i) => state.teams[i].name)
+            .join(' & ')
+            .split(' ')
+            .map((w, i) => (
+              <span key={i} style={{ animationDelay: `${200 + i * 120}ms` }}>
+                {w}{' '}
+              </span>
+            ))}
+        </h1>
         <p className="results__score">{num(top)}</p>
         <SaduBand height={36} a={tie ? 'var(--saffron)' : teamColor(lead)} />
       </section>
@@ -43,6 +57,7 @@ export function Results({ state, onAgain, onHome }: Props) {
         ))}
       </ol>
 
+      <Confetti fire={burst} amount={200} />
       <footer className="dock">
         <button className="btn btn--primary btn--xl" onClick={onAgain}>
           {t('playAgain')}

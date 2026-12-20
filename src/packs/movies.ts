@@ -3,6 +3,8 @@ import { pack } from './helpers'
 export default pack(
   {
     id: 'movies',
+    group: 'screen',
+    hue: 280,
     glyph: '🎬',
     name: { ar: 'أفلام', en: 'Movies' },
     blurb: { ar: 'شخصيات ومشاهد لا تُنسى', en: 'Characters and big scenes' },

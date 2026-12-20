@@ -3,6 +3,8 @@ import { pack } from './helpers'
 export default pack(
   {
     id: 'animals',
+    group: 'science',
+    hue: 95,
     glyph: '🦅',
     name: { ar: 'حيوانات', en: 'Animals' },
     blurb: { ar: 'من الصحراء إلى المحيط', en: 'From desert to ocean' },

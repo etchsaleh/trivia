@@ -3,6 +3,8 @@ import { pack } from './helpers'
 export default pack(
   {
     id: 'geography',
+    group: 'world',
+    hue: 200,
     glyph: '🧭',
     name: { ar: 'جغرافيا', en: 'Geography' },
     blurb: { ar: 'عواصم وأنهار وصحارى', en: 'Capitals, rivers and deserts' },

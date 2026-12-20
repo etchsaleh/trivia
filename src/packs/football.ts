@@ -3,6 +3,8 @@ import { pack } from './helpers'
 export default pack(
   {
     id: 'football',
+    group: 'sport',
+    hue: 130,
     glyph: '⚽',
     name: { ar: 'كرة القدم', en: 'Football' },
     blurb: { ar: 'كؤوس وأندية ونجوم', en: 'Cups, clubs and legends' },

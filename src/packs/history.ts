@@ -3,6 +3,8 @@ import { pack } from './helpers'
 export default pack(
   {
     id: 'history',
+    group: 'general',
+    hue: 25,
     glyph: '🏛️',
     name: { ar: 'تاريخ', en: 'History' },
     blurb: { ar: 'حضارات وأحداث وتواريخ', en: 'Empires, events and dates' },

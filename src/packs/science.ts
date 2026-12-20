@@ -3,6 +3,8 @@ import { pack } from './helpers'
 export default pack(
   {
     id: 'science',
+    group: 'science',
+    hue: 170,
     glyph: '🧪',
     name: { ar: 'علوم', en: 'Science' },
     blurb: { ar: 'فيزياء وكيمياء وأحياء', en: 'Physics, chemistry, biology' },

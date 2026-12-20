@@ -3,6 +3,8 @@ import { pack } from './helpers'
 export default pack(
   {
     id: 'general',
+    group: 'general',
+    hue: 45,
     glyph: '💡',
     name: { ar: 'معلومات عامة', en: 'General knowledge' },
     blurb: { ar: 'من كل بحر قطرة', en: 'A little of everything' },
