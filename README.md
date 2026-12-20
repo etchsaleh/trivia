@@ -1,4 +1,4 @@
-# Majlis · مجلس
+# Sahra · سهرة
 
 A team trivia party game for one shared screen: a phone passed around, a tablet, or a laptop cast to the TV (landscape puts the question on one side and the controls on the other). Arabic (RTL) and English.
 
@@ -92,6 +92,8 @@ The name, colours, fonts and decorative pattern live in one file: `src/brand/bra
 - `pattern`: the woven band style (`sadu`, `stripes` or `dots`).
 
 The icon, theme colour and manifest are generated from the same file at build time.
+
+The logo (`src/brand/Logo.tsx`) draws the Arabic name with a crescent moon rising behind it; if the name ends in ة, its two dots become stars. After changing the name, run `npm run gen:logo` to regenerate the letter outlines (`src/brand/logo.ts`, shaped with HarfBuzz in Lalezar, SIL Open Font License).
 
 ## Structure
 

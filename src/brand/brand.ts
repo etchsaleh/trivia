@@ -54,13 +54,13 @@ export interface Brand {
 }
 
 export const BRAND: Brand = {
-  id: 'majlis',
-  name: { ar: 'مجلس', en: 'Majlis' },
+  id: 'sahra',
+  name: { ar: 'سهرة', en: 'Sahra' },
   tagline: {
-    ar: 'تحدي أسئلة وتمثيل وألحان بين الفرق على شاشة واحدة',
-    en: 'Trivia, charades and tunes for teams on one screen',
+    ar: 'تحدي معلومات بين الفرق: خرائط وأعلام ومعالم وأسئلة، على شاشة واحدة',
+    en: 'Team trivia night: maps, flags, landmarks and more, on one screen',
   },
-  description: 'A team trivia party game for one shared screen. Arabic and English.',
+  description: 'Sahra: a team trivia game night for one shared screen. Arabic and English.',
   colors: {
     bg: '#1a1c4a',
     surface: '#23265e',
@@ -104,8 +104,10 @@ export function themeVars(b: Brand = BRAND): Record<string, string> {
   }
 }
 
-/** App icon, generated from the brand colours. Replace with your own SVG if you like. */
+/** App icon, generated from the brand colours: the logo's crescent and its two star dots. Replace with your own SVG if you like. */
 export function iconSvg(b: Brand = BRAND): string {
   const c = b.colors
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${c.bg}"/><rect x="6" y="14" width="52" height="36" rx="5" fill="${c.paper}"/><rect x="6" y="14" width="52" height="5" fill="${c.team[0]}"/><rect x="6" y="45" width="52" height="5" fill="${c.team[0]}"/><path d="M6 21h13l-6.5 8zM19 21h13l-6.5 8zM32 21h13l-6.5 8zM45 21h13l-6.5 8zM6 43h13l-6.5-8zM19 43h13l-6.5-8zM32 43h13l-6.5-8zM45 43h13l-6.5-8z" fill="${c.ink}"/></svg>`
+  const star = (x: number, y: number, r: number) =>
+    `<path transform="translate(${x} ${y}) scale(${r})" d="M0-1L.24-.32 1 0 .24.32 0 1-.24.32-1 0-.24-.32Z" fill="${c.accent}"/>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><mask id="m"><rect width="64" height="64" fill="#fff"/><circle cx="40" cy="25" r="17" fill="#000"/></mask><radialGradient id="g"><stop offset="0" stop-color="${c.accent}" stop-opacity=".35"/><stop offset="1" stop-color="${c.accent}" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="${c.bg}"/><circle cx="30" cy="34" r="28" fill="url(#g)"/><circle cx="30" cy="34" r="19" fill="${c.accent}" mask="url(#m)"/>${star(46, 44, 7)}${star(53, 33, 5)}<rect x="10" y="55" width="44" height="3" rx="1.5" fill="${c.team[1]}"/></svg>`
 }

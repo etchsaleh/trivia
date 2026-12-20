@@ -1,6 +1,6 @@
 import qrcode from 'qrcode-generator'
 import { useMemo, useState } from 'react'
-import { BRAND } from '../brand/brand'
+import { Logo } from '../brand/Logo'
 import type { Kind, Lang } from '../types'
 import { Band } from './Band'
 
@@ -87,7 +87,7 @@ export function SecretCardPage({ card }: { card: CardData }) {
   return (
     <main className="card-page" dir={card.lang === 'ar' ? 'rtl' : 'ltr'} lang={card.lang}>
       <Band height={26} />
-      <p className="card-page__brand">{BRAND.name[card.lang]}</p>
+      <Logo className="card-page__logo" latin={card.lang === 'en'} />
       <p className="card-page__title">{tx.title}</p>
       {tx.prompt[card.kind] && <p className="card-page__prompt">{tx.prompt[card.kind]}</p>}
       <button className={`card-page__word ${hidden ? 'is-hidden' : ''}`} onClick={() => setHidden(!hidden)}>

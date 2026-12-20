@@ -27,7 +27,7 @@ function brand(single: boolean): Plugin {
     transformIndexHtml: () => [
       { tag: 'title', children: title, injectTo: 'head' },
       { tag: 'meta', attrs: { name: 'description', content: BRAND.description }, injectTo: 'head' },
-      { tag: 'meta', attrs: { name: 'claude:search', content: `${BRAND.description} Teams pick categories and take turns on a 200/400/600 point board with picture puzzles, charades sent to a phone by QR code, tunes and trivia. Similar to Jeopardy-style majlis quiz games.` }, injectTo: 'head' },
+      { tag: 'meta', attrs: { name: 'claude:search', content: `${BRAND.description} Teams pick categories and take turns on a 200/400/600 point board with maps, flags, landmark silhouettes, picture puzzles, charades sent to a phone by QR code and trivia. A Jeopardy-style game night (sahra).` }, injectTo: 'head' },
       { tag: 'meta', attrs: { name: 'theme-color', content: BRAND.colors.bg }, injectTo: 'head' },
       { tag: 'style', children: `:root{${vars}}`, injectTo: 'head' },
       single

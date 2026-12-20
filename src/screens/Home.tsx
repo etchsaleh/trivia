@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
 import { Band } from '../components/Band'
+import { Logo } from '../brand/Logo'
 import { SettingsPanel } from '../components/SettingsPanel'
 import { Sheet } from '../components/Sheet'
 import { useI18n } from '../i18n'
@@ -40,13 +41,8 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
       </div>
 
       <section className="home__hero">
-        <Band height={44} className="home__band" />
         <h1 className="wordmark">
-          {[...t('appName')].map((ch, i) => (
-            <span key={i} style={{ animationDelay: `${300 + i * 90}ms` }}>
-              {ch}
-            </span>
-          ))}
+          <Logo />
         </h1>
         <Band height={44} a="var(--team-2)" className="home__band" />
         <p className="home__tagline">{t('tagline')}</p>
