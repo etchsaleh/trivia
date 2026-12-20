@@ -176,7 +176,7 @@ const STRINGS = {
   timerAsk: { ar: 'وقت الإجابة', en: 'Answer time' },
   timerSteal: { ar: 'وقت السرقة', en: 'Steal time' },
   timerCall: { ar: 'وقت المكالمة', en: 'Call time' },
-  timerPerform: { ar: 'وقت التمثيل والرسم', en: 'Act and draw time' },
+  timerPerform: { ar: 'وقت التمثيل والوصف', en: 'Act and describe time' },
   finalRoundSetting: { ar: 'السؤال الأخير بالرهان', en: 'Final wager question' },
   seconds: { ar: 'ث', en: 's' },
   sound: { ar: 'المؤثرات الصوتية', en: 'Sound effects' },
@@ -226,7 +226,7 @@ const RULES: { ar: string[]; en: string[] } = {
     'يختار كل فريق فئاته بالتناوب: أسئلة، خرائط، أعلام، معالم، ملصقات، تمثيل وأكثر.',
     'في كل دور، يفتح الفريق سؤالًا من اللوحة: ٢٠٠ أو ٤٠٠ أو ٦٠٠ نقطة. وفي كل لوحة سؤال نجمة مخفي بنقاط مضاعفة.',
     'يجاوب صاحب الدور أولًا، ثم تحاول بقية الفرق بالدور قبل كشف الإجابة. لكل فريق إجابة واحدة، ولا يجوز تكرار إجابة قيلت، فلا يصيب إلا فريق واحد.',
-    'في أسئلة التمثيل والرسم والوصف، يمسح المؤدي رمز QR فتظهر الكلمة على جواله فقط.',
+    'في أسئلة التمثيل والوصف، يمسح المؤدي رمز QR فتظهر الكلمة على جواله فقط.',
     'بعد اللوحة يأتي السؤال الأخير: كل فريق يراهن بنقاطه. والأعلى نقاطًا يفوز.',
   ],
   en: [
@@ -234,7 +234,7 @@ const RULES: { ar: string[]; en: string[] } = {
     'Teams take turns picking categories: trivia, maps, flags, landmarks, posters, charades and more.',
     'Each turn, a team opens a question worth 200, 400 or 600. Every board hides one star question worth double.',
     'The team whose turn it is answers first, then the other teams take turns to steal before the reveal. One guess per team, and no repeating an answer already given, so only one team can be right.',
-    'In act, draw and describe questions, the performer scans a QR code and the word appears on their phone only.',
+    'In act and describe questions, the performer scans a QR code and the word appears on their phone only.',
     'After the board comes the final question: each team bets its points. Highest score wins.',
   ],
 }
