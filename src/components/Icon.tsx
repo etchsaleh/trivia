@@ -27,6 +27,8 @@ const PATHS = {
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 3-4.3-4.3',
   eraser: 'M8 20h12M5 15l9-9 5 5-9 9H8z',
   card: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  speaker: 'M4 9h4l5-4v14l-5-4H4zm12.5-.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  share: 'M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7h14v-7',
   trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4m8-5h4v1a4 4 0 0 1-4 4m-4 2v4m-4 3h8m-6-3h4',
 } as const
 
