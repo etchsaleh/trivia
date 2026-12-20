@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
-import { SaduBand } from '../components/SaduBand'
+import { Band } from '../components/Band'
 import { SettingsPanel } from '../components/SettingsPanel'
 import { Sheet } from '../components/Sheet'
 import { useI18n } from '../i18n'
@@ -40,7 +40,7 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
       </div>
 
       <section className="home__hero">
-        <SaduBand height={44} className="home__band" />
+        <Band height={44} className="home__band" />
         <h1 className="wordmark">
           {[...t('appName')].map((ch, i) => (
             <span key={i} style={{ animationDelay: `${300 + i * 90}ms` }}>
@@ -48,7 +48,7 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
             </span>
           ))}
         </h1>
-        <SaduBand height={44} a="var(--lagoon)" className="home__band" />
+        <Band height={44} a="var(--team-2)" className="home__band" />
         <p className="home__tagline">{t('tagline')}</p>
         {wallet.played === 0 && wallet.credits > 0 && <p className="home__free">{t('firstFree')}</p>}
       </section>

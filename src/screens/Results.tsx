@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Confetti } from '../components/fx'
-import { SaduBand } from '../components/SaduBand'
+import { Band } from '../components/Band'
 import { teamColor, teamStyle } from '../components/teamColors'
 import { ranking } from '../game/logic'
 import { useI18n } from '../i18n'
@@ -31,7 +31,7 @@ export function Results({ state, onAgain, onHome }: Props) {
   return (
     <main className="screen results" style={teamStyle(lead)}>
       <section className="results__hero">
-        <SaduBand height={36} a={tie ? 'var(--saffron)' : teamColor(lead)} />
+        <Band height={36} a={tie ? 'var(--accent)' : teamColor(lead)} />
         <p className="results__kicker">{tie ? t('tie') : t('winner')}</p>
         <h1 className="results__name">
           {winners
@@ -45,7 +45,7 @@ export function Results({ state, onAgain, onHome }: Props) {
             ))}
         </h1>
         <p className="results__score">{num(top)}</p>
-        <SaduBand height={36} a={tie ? 'var(--saffron)' : teamColor(lead)} />
+        <Band height={36} a={tie ? 'var(--accent)' : teamColor(lead)} />
       </section>
 
       <ol className="ranking">

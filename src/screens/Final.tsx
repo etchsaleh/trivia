@@ -1,5 +1,5 @@
 import { Icon } from '../components/Icon'
-import { SaduBand } from '../components/SaduBand'
+import { Band } from '../components/Band'
 import { Scoreboard } from '../components/Scoreboard'
 import { teamStyle } from '../components/teamColors'
 import { useCountdown } from '../components/useCountdown'
@@ -8,7 +8,6 @@ import { useI18n } from '../i18n'
 import { PACKS, questionById } from '../packs'
 import { sfx } from '../sound'
 import type { GameState } from '../types'
-import { ChoiceView } from './kinds'
 
 interface Props {
   state: GameState
@@ -32,7 +31,7 @@ export function Final({ state, dispatch }: Props) {
       </header>
 
       <section className="final__hero">
-        <SaduBand height={22} a="var(--saffron)" />
+        <Band height={22} a="var(--accent)" />
         <h1 className="final__title">{t('finalTitle')}</h1>
         <p className="final__cat">
           {pack.glyph} {t('finalCategory', { cat: pick(pack.name) })}
@@ -83,20 +82,19 @@ export function Final({ state, dispatch }: Props) {
           <p className="qv__q final__q" dir="auto">
             {pick(q.q!)}
           </p>
-          {q.kind === 'choice' && q.options && <ChoiceView options={q.options} answer={q.a} revealed={f.stage === 'answer'} />}
           {f.stage === 'ask' && (
             <div className="timer">
               <div className="timer__row">
                 <span className="timer__label">{t('finalWrite')}</span>
                 <span className="timer__num">{num(Math.ceil(timer.remaining / 1000))}</span>
               </div>
-              <SaduBand height={28} a="var(--saffron)" progress={timer.remaining / timer.total} />
+              <Band height={28} a="var(--accent)" progress={timer.remaining / timer.total} />
             </div>
           )}
           {f.stage === 'answer' && (
             <>
               <div className="qv__answer">
-                <SaduBand height={16} a="var(--saffron)" />
+                <Band height={16} a="var(--accent)" />
                 <span className="qv__answer-label">{t('answer')}</span>
                 <p dir="auto">{pick(q.a)}</p>
               </div>

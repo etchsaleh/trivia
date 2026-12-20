@@ -1,21 +1,11 @@
 import type { GroupId, L, Pack } from '../types'
 import { TIERS } from '../types'
-import animals from './animals'
-import { describeIt, actIt, drawIt } from './play'
 import { emojiMovies, emojiProverbs } from './emoji'
-import { arabFlags, worldFlags } from './flags'
-import food from './food'
-import football from './football'
-import general from './general'
-import geography from './geography'
-import gulf from './gulf'
-import history from './history'
-import movies from './movies'
 import { classical, humIt, nameTheTune } from './music'
-import { anime, cars } from './niche'
-import { capitals, closest, inOrder, whoAmI } from './puzzles'
-import science from './science'
-import space from './space'
+import { countryShapes, flagFragments, minimalPosters } from './pictures'
+import { actIt, describeIt, drawIt } from './play'
+import { closest, inOrder, theLink, whoAmI } from './puzzles'
+import { anime, animals, cars, food, football, general, geography, gulf, history, movies, science, space } from './trivia'
 
 /**
  * To add a category: create a pack with `pack(...)` (text questions) or
@@ -25,18 +15,19 @@ import space from './space'
 export const PACKS: Pack[] = [
   general,
   actIt,
-  nameTheTune,
-  worldFlags,
-  emojiMovies,
+  minimalPosters,
+  flagFragments,
+  theLink,
   football,
+  nameTheTune,
   drawIt,
   whoAmI,
+  countryShapes,
   gulf,
+  emojiMovies,
   humIt,
   describeIt,
-  arabFlags,
   geography,
-  capitals,
   movies,
   anime,
   emojiProverbs,
@@ -84,8 +75,10 @@ if (import.meta.env.DEV) {
       if (n < 2) console.error(`Pack ${p.id} has only ${n} questions worth ${tier}`)
     }
     for (const q of p.questions) {
-      if (q.kind === 'choice' && !q.options?.some((o) => o.en === q.a.en)) console.error(`${q.id}: answer not among options`)
-      if (q.kind === 'flag' && !q.flag) console.error(`${q.id}: missing flag`)
+      if (q.kind === 'picture' && !q.art) console.error(`${q.id}: missing art`)
+      if (q.kind === 'link' && q.items?.length !== 4) console.error(`${q.id}: a link needs four items`)
+      if (q.kind === 'clues' && !q.clues?.length) console.error(`${q.id}: missing clues`)
+      if (q.kind === 'order' && (q.options?.length ?? 0) < 3) console.error(`${q.id}: order needs at least three items`)
       if (q.kind === 'tune' && !q.tune) console.error(`${q.id}: missing tune`)
     }
   }

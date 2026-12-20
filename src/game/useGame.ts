@@ -3,7 +3,7 @@ import { store } from '../storage'
 import type { GameState } from '../types'
 import { DEFAULT_SETTINGS, initialState, reducer, type Action } from './logic'
 
-const KEY = 'majlis.game.v2'
+const KEY = 'game.v2'
 const UNDOABLE = new Set<Action['type']>(['award', 'adjust', 'end', 'finalFinish'])
 
 function load(): GameState {

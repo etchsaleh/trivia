@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { BRAND } from '../brand/brand'
 
 export const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -43,7 +44,7 @@ export function CountUp({ value, format }: { value: number; format: (n: number) 
   )
 }
 
-const CONFETTI_COLORS = ['#e2493b', '#22b3a6', '#eba53a', '#f4ead8', '#9cc24a', '#a77be0']
+const CONFETTI_COLORS = [...BRAND.colors.team, BRAND.colors.accent, BRAND.colors.paper]
 
 /**
  * Burst of Sadu-style triangles and diamonds. Fire by changing `fire`.

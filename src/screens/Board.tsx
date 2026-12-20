@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Icon } from '../components/Icon'
-import { SaduBand } from '../components/SaduBand'
+import { Band } from '../components/Band'
 import { Scoreboard } from '../components/Scoreboard'
 import { SettingsPanel } from '../components/SettingsPanel'
 import { Confirm, Sheet } from '../components/Sheet'
@@ -24,14 +24,14 @@ interface Props {
 
 /** Band colour pairs, cycled across categories so neighbours differ. */
 const BANDS: [string, string][] = [
-  ['var(--madder)', 'var(--ink)'],
-  ['var(--lagoon)', 'var(--ink)'],
-  ['var(--saffron)', 'var(--madder)'],
-  ['var(--ink)', 'var(--lagoon)'],
-  ['var(--madder)', 'var(--saffron)'],
-  ['var(--lagoon)', 'var(--madder)'],
-  ['var(--saffron)', 'var(--ink)'],
-  ['var(--ink)', 'var(--madder)'],
+  ['var(--team-1)', 'var(--ink)'],
+  ['var(--team-2)', 'var(--ink)'],
+  ['var(--accent)', 'var(--team-1)'],
+  ['var(--ink)', 'var(--team-2)'],
+  ['var(--team-1)', 'var(--accent)'],
+  ['var(--team-2)', 'var(--team-1)'],
+  ['var(--accent)', 'var(--ink)'],
+  ['var(--ink)', 'var(--team-1)'],
 ]
 
 export function Board({ state, dispatch, undo, canUndo, onQuit }: Props) {
@@ -87,7 +87,7 @@ export function Board({ state, dispatch, undo, canUndo, onQuit }: Props) {
           return (
             <section key={packId} className="cat">
               <header className="cat__head">
-                <SaduBand height={14} a={a} b={b} />
+                <Band height={14} a={a} b={b} />
                 <h2 className="cat__name">
                   <span aria-hidden="true">{pack.glyph}</span> {pick(pack.name)}
                 </h2>

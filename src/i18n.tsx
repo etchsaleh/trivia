@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { BRAND } from './brand/brand'
 import { store } from './storage'
 import type { Kind, L, Lang, PowerId } from './types'
 
 const STRINGS = {
-  appName: { ar: 'مجلس', en: 'Majlis' },
-  tagline: { ar: 'تحدي أسئلة وتمثيل وألحان بين الفرق على شاشة واحدة', en: 'Trivia, charades and tunes for teams on one screen' },
+  appName: BRAND.name,
+  tagline: BRAND.tagline,
   newGame: { ar: 'لعبة جديدة', en: 'New game' },
   resume: { ar: 'أكمل اللعبة', en: 'Resume game' },
   howToPlay: { ar: 'طريقة اللعب', en: 'How to play' },
@@ -72,8 +73,13 @@ const STRINGS = {
   play: { ar: 'استئناف', en: 'Resume' },
   restartTimer: { ar: 'أعد المؤقت', en: 'Restart timer' },
 
-  briefTitle: { ar: 'أعطوا الجهاز للمؤدي', en: 'Hand the device to the performer' },
-  briefHint: { ar: 'البقية لا ينظرون! اضغط مطولًا لرؤية الكلمة.', en: 'Everyone else, look away! Press and hold to see the word.' },
+  briefTitle: { ar: 'المؤدي يمسح الرمز بجواله', en: 'Performer: scan with your phone' },
+  briefHint: { ar: 'الكلمة تظهر على جوالك فقط. لا تُريها لأحد!', en: 'The word appears on your phone only. Keep it hidden!' },
+  scanToSee: { ar: 'امسح لرؤية الكلمة السرية', en: 'Scan to see the secret word' },
+  noPhone: { ar: 'لا يوجد جوال؟ اعرضها هنا', en: 'No phone? Show it here' },
+  picturePrompt: { ar: 'ما هذا؟', en: 'What is it?' },
+  linkPrompt: { ar: 'ما الذي يربط بينها؟', en: 'What links them?' },
+  cluesPrompt: { ar: 'من أنا؟', en: 'Who am I?' },
   holdToPeek: { ar: 'اضغط مطولًا لرؤية الكلمة', en: 'Press and hold to see the word' },
   peekAgain: { ar: 'اضغط مطولًا للتذكير', en: 'Hold to peek again' },
   startPerform: { ar: 'جاهز؟ ابدأ المؤقت', en: 'Ready? Start the timer' },
@@ -83,16 +89,12 @@ const STRINGS = {
   kindPrompt_act: { ar: 'مثّلها بدون كلام أو أصوات', en: 'Act it out, no talking or sounds' },
   kindPrompt_draw: { ar: 'ارسمها بدون حروف أو أرقام', en: 'Draw it, no letters or numbers' },
   kindPrompt_describe: { ar: 'صِفها بدون الكلمات الممنوعة', en: 'Describe it without the banned words' },
-  flagPrompt: { ar: 'علم أي دولة هذا؟', en: "Whose flag is this?" },
   tunePrompt: { ar: 'ما اسم هذا اللحن؟', en: 'Name this tune' },
   playSnippet: { ar: 'شغّل ٣ ثوانٍ', en: 'Play 3 seconds' },
   playFull: { ar: 'شغّل كاملًا', en: 'Play it all' },
   stop: { ar: 'أوقف', en: 'Stop' },
-  nextClue: { ar: 'التلميح التالي', en: 'Next clue' },
-  clueN: { ar: 'تلميح {n}', en: 'Clue {n}' },
   orderHint: { ar: 'اكتبوا الترتيب على ورقة', en: 'Write your order on paper' },
   closestHint: { ar: 'كل فريق يكتب رقمه على ورقة', en: 'Each team writes a number on paper' },
-  showFlag: { ar: 'اعرض العلم كاملًا', en: 'Show the whole flag' },
 
   powers: { ar: 'وسائل المساعدة', en: 'Power-ups' },
   pw_call: { ar: 'اتصال بصديق', en: 'Call a friend' },
@@ -211,8 +213,8 @@ interface I18n {
 
 const KIND_LABELS: Record<Kind, L> = {
   text: { ar: 'سؤال وجواب', en: 'Q&A' },
-  choice: { ar: 'اختيار من متعدد', en: 'Multiple choice' },
-  flag: { ar: 'صور', en: 'Picture' },
+  picture: { ar: 'صورة ناقصة', en: 'Picture puzzle' },
+  link: { ar: 'الرابط', en: 'Connection' },
   emoji: { ar: 'إيموجي', en: 'Emoji' },
   tune: { ar: 'صوت', en: 'Audio' },
   clues: { ar: 'تلميحات', en: 'Clues' },
@@ -222,12 +224,11 @@ const KIND_LABELS: Record<Kind, L> = {
   act: { ar: 'تمثيل', en: 'Charades' },
   draw: { ar: 'رسم', en: 'Drawing' },
   describe: { ar: 'وصف', en: 'Describe' },
-  image: { ar: 'صور', en: 'Picture' },
   video: { ar: 'فيديو', en: 'Video' },
 }
 
 const Ctx = createContext<I18n | null>(null)
-const LANG_KEY = 'majlis.lang'
+const LANG_KEY = 'lang'
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {

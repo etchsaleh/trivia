@@ -1,5 +1,5 @@
 // Offline cache: network first for pages, cache first for hashed assets.
-const CACHE = 'majlis-v1'
+const CACHE = 'app-cache-v1'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => {

@@ -68,7 +68,7 @@ const freshTeam = (name: string): Team => ({ name, score: 0, powers: [...DEFAULT
 
 /* ---------- question history: avoid repeats across games on this device ---------- */
 
-const USED_KEY = 'majlis.used'
+const USED_KEY = 'used'
 export const loadUsed = (): string[] => {
   try {
     return JSON.parse(store.get(USED_KEY) || '[]')
@@ -140,7 +140,7 @@ export function swapCandidate(s: GameState, cellIdx: number): string | undefined
 
 function pickFinalQuestion(s: GameState): string | undefined {
   const onBoard = new Set(s.cells.map((c) => c.questionId))
-  const ok = (q: Question) => q.points === 600 && (q.kind === 'text' || q.kind === 'choice') && !onBoard.has(q.id)
+  const ok = (q: Question) => q.points === 600 && q.kind === 'text' && !onBoard.has(q.id)
   const fromPicks = s.picks.flatMap((id) => packById(id)?.questions ?? []).filter(ok)
   const pool = fromPicks.length ? fromPicks : PACKS.flatMap((p) => p.questions).filter(ok)
   return rankQuestions(pool, loadUsed())[0]?.id

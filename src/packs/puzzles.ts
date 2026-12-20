@@ -1,5 +1,109 @@
 import { packQ, t } from './helpers'
 
+export const theLink = packQ(
+  {
+    id: 'the-link',
+    group: 'puzzles',
+    kind: 'link',
+    hue: 210,
+    glyph: '🔗',
+    name: t('الرابط', 'The link'),
+    blurb: t('أربعة أشياء وسر واحد يجمعها', 'Four things, one hidden connection'),
+  },
+  [
+    {
+      points: 200,
+      items: [
+        { emoji: '🍎', text: t('أبل', 'Apple') },
+        { emoji: '🫐', text: t('بلاك بيري', 'BlackBerry') },
+        { emoji: '🍊', text: t('أورنج', 'Orange') },
+        { emoji: '🥭', text: t('مانجو', 'Mango') },
+      ],
+      a: t('فواكه وأسماء شركات أيضًا', 'Fruits that are also company names'),
+    },
+    {
+      points: 200,
+      items: [
+        { emoji: '🐍', text: t('بايثون', 'Python') },
+        { emoji: '☕', text: t('جافا', 'Java') },
+        { emoji: '🐦', text: t('سويفت', 'Swift') },
+        { emoji: '💎', text: t('روبي', 'Ruby') },
+      ],
+      a: t('لغات برمجة', 'Programming languages'),
+    },
+    {
+      points: 200,
+      items: [
+        { emoji: '🌊', text: t('النيل', 'Nile') },
+        { emoji: '📦', text: t('أمازون', 'Amazon') },
+        { emoji: '🇯🇴', text: t('الأردن', 'Jordan') },
+        { emoji: '🦍', text: t('الكونغو', 'Congo') },
+      ],
+      a: t('أنهار', 'Rivers'),
+    },
+    {
+      points: 400,
+      items: [
+        { emoji: '🗼', text: t('طوكيو', 'Tokyo') },
+        { emoji: '🥐', text: t('باريس', 'Paris') },
+        { emoji: '🌴', text: t('لوس أنجلوس', 'Los Angeles') },
+        { emoji: '🦘', text: t('بريزبن', 'Brisbane') },
+      ],
+      a: t('مدن تستضيف الألعاب الأولمبية الصيفية (٢٠٢٠–٢٠٣٢)', 'Summer Olympic hosts, 2020 to 2032'),
+    },
+    {
+      points: 400,
+      items: [
+        { emoji: '📱', text: t('نوكيا', 'Nokia') },
+        { emoji: '🛋️', text: t('ايكيا', 'IKEA') },
+        { emoji: '🧱', text: t('ليغو', 'LEGO') },
+        { emoji: '🎧', text: t('سبوتيفاي', 'Spotify') },
+      ],
+      a: t('شركات من دول الشمال الأوروبي', 'Nordic companies'),
+    },
+    {
+      points: 400,
+      items: [
+        { emoji: '📜', text: t('ابن سينا', 'Ibn Sina') },
+        { emoji: '⚗️', text: t('الرازي', 'Al-Razi') },
+        { emoji: '🔪', text: t('الزهراوي', 'Al-Zahrawi') },
+        { emoji: '🫀', text: t('ابن النفيس', 'Ibn al-Nafis') },
+      ],
+      a: t('أطباء عرب ومسلمون', 'Physicians of the Islamic Golden Age'),
+    },
+    {
+      points: 600,
+      items: [
+        { emoji: '🦁', text: t('سكار', 'Scar') },
+        { emoji: '👑', text: t('كلوديوس', 'Claudius') },
+        { emoji: '🐾', text: t('سيمبا', 'Simba') },
+        { emoji: '💀', text: t('هاملت', 'Hamlet') },
+      ],
+      a: t('«الأسد الملك» مبنية على «هاملت»: العم الشرير وابن الأخ', 'The Lion King retells Hamlet: the wicked uncle and the prince'),
+    },
+    {
+      points: 600,
+      items: [
+        { emoji: '🪐', text: t('بلوتو', 'Pluto') },
+        { emoji: '🌾', text: t('سيريس', 'Ceres') },
+        { emoji: '⚔️', text: t('إيريس', 'Eris') },
+        { emoji: '🗿', text: t('ماكيماكي', 'Makemake') },
+      ],
+      a: t('كواكب قزمة', 'Dwarf planets'),
+    },
+    {
+      points: 600,
+      items: [
+        { emoji: '🧪', text: t('ذهب', 'Gold') },
+        { emoji: '⚙️', text: t('حديد', 'Iron') },
+        { emoji: '🥫', text: t('قصدير', 'Tin') },
+        { emoji: '🔴', text: t('نحاس', 'Copper') },
+      ],
+      a: t('رموزها الكيميائية من أسمائها اللاتينية (Au, Fe, Sn, Cu)', 'Chemical symbols from Latin names (Au, Fe, Sn, Cu)'),
+    },
+  ],
+)
+
 export const whoAmI = packQ(
   {
     id: 'who-am-i',
@@ -8,53 +112,53 @@ export const whoAmI = packQ(
     hue: 255,
     glyph: '🕵️',
     name: t('من أنا؟', 'Who am I?'),
-    blurb: t('تلميح بعد تلميح', 'One clue at a time'),
+    blurb: t('ثلاثة تلميحات دفعة واحدة', 'Three clues, all at once'),
   },
   [
     {
       points: 200,
-      a: t('ليونيل ميسي', 'Lionel Messi'),
-      clues: [t('ولدت في روزاريو', 'I was born in Rosario'), t('لعبت أغلب مسيرتي في برشلونة', 'I spent most of my career at Barcelona'), t('رفعت كأس العالم ٢٠٢٢', 'I lifted the 2022 World Cup')],
+      a: t('كريستيانو رونالدو', 'Cristiano Ronaldo'),
+      clues: [t('ولدت على جزيرة في المحيط الأطلسي', 'I was born on an island in the Atlantic'), t('لعبت في أربعة دوريات مختلفة', 'I have played in four different leagues'), t('احتفالي يقلده الملايين', 'Millions copy my goal celebration')],
     },
     {
       points: 200,
-      a: t('ميكي ماوس', 'Mickey Mouse'),
-      clues: [t('ظهرت أول مرة عام ١٩٢٨', 'I first appeared in 1928'), t('لدي صديقة اسمها ميني', 'My girlfriend is called Minnie'), t('أنا فأر ديزني الشهير', "I am Disney's famous mouse")],
-    },
-    {
-      points: 200,
-      a: t('ألبرت أينشتاين', 'Albert Einstein'),
-      clues: [t('حصلت على جائزة نوبل عام ١٩٢١', 'I won the Nobel Prize in 1921'), t('شعري المنكوش مشهور', 'My messy hair is famous'), t('معادلتي: E=mc²', 'My equation: E=mc²')],
-    },
-    {
-      points: 400,
-      a: t('ابن بطوطة', 'Ibn Battuta'),
-      clues: [t('عشت في القرن الرابع عشر', 'I lived in the 14th century'), t('سافرت أكثر من ١٠٠ ألف كيلومتر', 'I travelled over 100,000 km'), t('رحّالة مغربي من طنجة', 'A Moroccan traveller from Tangier')],
-    },
-    {
-      points: 400,
       a: t('كليوباترا', 'Cleopatra'),
-      clues: [t('كنت آخر حكام سلالتي', 'I was the last ruler of my dynasty'), t('تحالفت مع مارك أنطوني', 'I allied with Mark Antony'), t('ملكة مصر الشهيرة', 'The famous queen of Egypt')],
+      clues: [t('لم أكن مصرية الأصل رغم أنني حكمت مصر', 'I ruled Egypt but was not Egyptian by blood'), t('أحببت قائدين رومانيين', 'I loved two Roman generals'), t('تقول الأسطورة إن أفعى أنهت حياتي', 'Legend says a snake ended my life')],
+    },
+    {
+      points: 200,
+      a: t('ابن بطوطة', 'Ibn Battuta'),
+      clues: [t('خرجت للحج ولم أعد إلا بعد ٢٤ عامًا', 'I left for Hajj and came home 24 years later'), t('سافرت أبعد من ماركو بولو', 'I travelled farther than Marco Polo'), t('مطار مدينتي طنجة يحمل اسمي', 'The airport of my city, Tangier, bears my name')],
     },
     {
       points: 400,
-      a: t('محمد صلاح', 'Mohamed Salah'),
-      clues: [t('ولدت في نجريج', 'I was born in Nagrig'), t('لعبت لروما وتشيلسي', 'I played for Roma and Chelsea'), t('«الفرعون المصري» في ليفربول', 'The Egyptian King at Liverpool')],
+      a: t('أم كلثوم', 'Umm Kulthum'),
+      clues: [t('بدأت الغناء متنكرة في زي صبي', 'I started singing dressed as a boy'), t('حفلاتي الشهرية كانت توقف الشوارع العربية', 'My monthly concerts emptied Arab streets'), t('أغنياتي تتجاوز الساعة أحيانًا', 'Some of my songs last over an hour')],
+    },
+    {
+      points: 400,
+      a: t('نيكولا تسلا', 'Nikola Tesla'),
+      clues: [t('خسرت «حرب التيارات» إعلاميًا لكني فزت علميًا', 'I lost the "war of the currents" in the press but won it in science'), t('كنت أحب الحمام أكثر من البشر', 'I preferred pigeons to people'), t('شركة سيارات كهربائية تحمل اسمي', 'An electric car company carries my name')],
+    },
+    {
+      points: 400,
+      a: t('زها حديد', 'Zaha Hadid'),
+      clues: [t('ولدت في بغداد', 'I was born in Baghdad'), t('أول امرأة تفوز بجائزة بريتزكر', 'First woman to win the Pritzker Prize'), t('صممت مركز حيدر علييف في باكو', 'I designed the Heydar Aliyev Center in Baku')],
     },
     {
       points: 600,
-      a: t('الخوارزمي', 'Al-Khwarizmi'),
-      clues: [t('عملت في بيت الحكمة ببغداد', 'I worked at the House of Wisdom in Baghdad'), t('كلمة «خوارزمية» مشتقة من اسمي', 'The word "algorithm" comes from my name'), t('أبو علم الجبر', 'The father of algebra')],
+      a: t('الجزري', 'Al-Jazari'),
+      clues: [t('عملت لدى الأرتقيين في ديار بكر', 'I served the Artuqid court in Diyarbakır'), t('صممت ساعة على شكل فيل', 'I designed a clock shaped like an elephant'), t('يلقبونني «أبو الروبوتات»', 'Some call me the father of robotics')],
     },
     {
       points: 600,
-      a: t('ماري كوري', 'Marie Curie'),
-      clues: [t('ولدت في وارسو', 'I was born in Warsaw'), t('فزت بنوبل في علمين مختلفين', 'I won Nobel Prizes in two different sciences'), t('اكتشفت الراديوم والبولونيوم', 'I discovered radium and polonium')],
+      a: t('فيروز', 'Fairuz'),
+      clues: [t('اسمي الحقيقي نهاد حداد', 'My real name is Nouhad Haddad'), t('اشتهرت مع الأخوين رحباني', 'I rose to fame with the Rahbani brothers'), t('صوتي يرافق صباحات العرب', 'My voice is the sound of Arab mornings')],
     },
     {
       points: 600,
-      a: t('ابن سينا', 'Ibn Sina (Avicenna)'),
-      clues: [t('ولدت قرب بخارى', 'I was born near Bukhara'), t('يسمونني في الغرب Avicenna', 'The West calls me Avicenna'), t('ألّفت «القانون في الطب»', 'I wrote The Canon of Medicine')],
+      a: t('ابن خلدون', 'Ibn Khaldun'),
+      clues: [t('ولدت في تونس', 'I was born in Tunis'), t('قابلت تيمورلنك عند أسوار دمشق', 'I met Timur outside the walls of Damascus'), t('مقدمتي تُعد أساس علم الاجتماع', 'My Muqaddimah founded sociology')],
     },
   ],
 )
@@ -71,14 +175,14 @@ export const closest = packQ(
   },
   [
     { points: 200, q: t('كم يبلغ ارتفاع برج خليفة بالمتر؟', 'How tall is Burj Khalifa, in metres?'), a: t('٨٢٨ مترًا', '828 m') },
-    { points: 200, q: t('كم عدد عظام جسم الإنسان البالغ؟', 'How many bones are in the adult human body?'), a: t('٢٠٦', '206') },
-    { points: 200, q: t('كم عدد الدول الأعضاء في الأمم المتحدة من أفريقيا؟', 'How many African countries are UN members?'), a: t('٥٤', '54') },
-    { points: 400, q: t('في أي عام صدر أول آيفون؟', 'In what year was the first iPhone released?'), a: t('٢٠٠٧', '2007') },
-    { points: 400, q: t('كم دقيقة في اليوم الواحد؟', 'How many minutes are in a day?'), a: t('١٤٤٠', '1,440') },
-    { points: 400, q: t('كم عدد سور القرآن الكريم؟', 'How many surahs are in the Quran?'), a: t('١١٤', '114') },
-    { points: 600, q: t('كم يبعد القمر عن الأرض بالكيلومتر تقريبًا؟', 'Roughly how far is the Moon from Earth, in km?'), a: t('نحو ٣٨٤ ألف كم', 'About 384,400 km') },
-    { points: 600, q: t('كم يبلغ ارتفاع قمة إيفرست بالمتر؟', 'How tall is Mount Everest, in metres?'), a: t('٨٨٤٩ مترًا', '8,849 m') },
-    { points: 600, q: t('كم سرعة الصوت في الهواء بالمتر في الثانية تقريبًا؟', 'Roughly how fast is sound in air, in metres per second?'), a: t('نحو ٣٤٣ م/ث', 'About 343 m/s') },
+    { points: 200, q: t('كم عظمة لدى المولود الجديد تقريبًا؟ (البالغ لديه ٢٠٦)', 'Roughly how many bones does a newborn baby have? (adults have 206)'), a: t('نحو ٣٠٠', 'About 300') },
+    { points: 200, q: t('كم دولة عضو في الأمم المتحدة؟', 'How many member states does the UN have?'), a: t('١٩٣', '193') },
+    { points: 400, q: t('كم لغة يتحدث بها البشر اليوم تقريبًا؟', 'Roughly how many languages are spoken in the world today?'), a: t('نحو ٧٠٠٠', 'About 7,000') },
+    { points: 400, q: t('في أي عام أُرسل أول بريد إلكتروني؟', 'In what year was the first email sent?'), a: t('١٩٧١', '1971') },
+    { points: 400, q: t('كم يبلغ طول سور الصين العظيم بكل فروعه بالكيلومتر؟', 'How long is the Great Wall of China with all its branches, in km?'), a: t('نحو ٢١١٩٦ كم', 'About 21,196 km') },
+    { points: 600, q: t('كم مرة ينبض قلب الإنسان في اليوم تقريبًا؟', 'Roughly how many times does a human heart beat in a day?'), a: t('نحو ١٠٠ ألف', 'About 100,000') },
+    { points: 600, q: t('كم لترًا من الماء يحتاج إنتاج كيلو واحد من لحم البقر تقريبًا؟', 'Roughly how many litres of water does it take to produce 1 kg of beef?'), a: t('نحو ١٥ ألف لتر', 'About 15,000 litres') },
+    { points: 600, q: t('بكم كيلومتر في الثانية تدور الأرض حول الشمس؟', 'How fast does Earth orbit the Sun, in km per second?'), a: t('نحو ٣٠ كم/ث', 'About 30 km/s') },
   ],
 )
 
@@ -90,73 +194,62 @@ export const inOrder = packQ(
     hue: 100,
     glyph: '🔢',
     name: t('رتّبها', 'Put it in order'),
-    blurb: t('رتّبوا العناصر بالترتيب الصحيح', 'Sort the items correctly'),
+    blurb: t('الترتيب كاملًا أو لا نقاط', 'All in the right order, or no points'),
   },
   [
     {
       points: 200,
-      q: t('رتّب الكواكب من الأقرب إلى الشمس', 'Order these planets from nearest the Sun'),
-      a: t('عطارد، الزهرة، الأرض، المريخ', 'Mercury, Venus, Earth, Mars'),
-      options: [t('عطارد', 'Mercury'), t('الزهرة', 'Venus'), t('الأرض', 'Earth'), t('المريخ', 'Mars')],
+      q: t('رتّب حسب سنة التأسيس، من الأقدم', 'Order by founding year, oldest first'),
+      a: t('أمازون ١٩٩٤، جوجل ١٩٩٨، فيسبوك ٢٠٠٤، يوتيوب ٢٠٠٥', 'Amazon 1994, Google 1998, Facebook 2004, YouTube 2005'),
+      options: [t('أمازون', 'Amazon'), t('جوجل', 'Google'), t('فيسبوك', 'Facebook'), t('يوتيوب', 'YouTube')],
     },
     {
       points: 200,
-      q: t('رتّب من الأصغر إلى الأكبر', 'Order from smallest to largest'),
-      a: t('نملة، قطة، حصان، فيل', 'Ant, cat, horse, elephant'),
-      options: [t('نملة', 'Ant'), t('قطة', 'Cat'), t('حصان', 'Horse'), t('فيل', 'Elephant')],
+      q: t('رتّب الاختراعات من الأقدم', 'Order these inventions, oldest first'),
+      a: t('المطبعة، التلسكوب، المحرك البخاري، الهاتف', 'Printing press, telescope, steam engine, telephone'),
+      options: [t('المطبعة', 'Printing press'), t('التلسكوب', 'Telescope'), t('المحرك البخاري', 'Steam engine'), t('الهاتف', 'Telephone')],
+    },
+    {
+      points: 200,
+      q: t('رتّب الكواكب من الأكبر حجمًا', 'Order these planets, largest first'),
+      a: t('المشتري، زحل، أورانوس، نبتون', 'Jupiter, Saturn, Uranus, Neptune'),
+      options: [t('المشتري', 'Jupiter'), t('زحل', 'Saturn'), t('أورانوس', 'Uranus'), t('نبتون', 'Neptune')],
     },
     {
       points: 400,
-      q: t('رتّب الاختراعات من الأقدم إلى الأحدث', 'Order these inventions from oldest to newest'),
-      a: t('المطبعة، الهاتف، التلفزيون، الإنترنت', 'Printing press, telephone, television, internet'),
-      options: [t('المطبعة', 'Printing press'), t('الهاتف', 'Telephone'), t('التلفزيون', 'Television'), t('الإنترنت', 'Internet')],
+      q: t('رتّب المباني من الأطول', 'Order these buildings, tallest first'),
+      a: t('برج خليفة، ميرديكا ١١٨، برج شنغهاي، برج ساعة مكة', 'Burj Khalifa, Merdeka 118, Shanghai Tower, Makkah Clock Tower'),
+      options: [t('برج خليفة', 'Burj Khalifa'), t('ميرديكا ١١٨', 'Merdeka 118'), t('برج شنغهاي', 'Shanghai Tower'), t('برج ساعة مكة', 'Makkah Clock Tower')],
     },
     {
       points: 400,
-      q: t('رتّب الدول من الأكبر مساحة إلى الأصغر', 'Order these countries from largest to smallest area'),
-      a: t('السعودية، عُمان، الإمارات، الكويت', 'Saudi Arabia, Oman, UAE, Kuwait'),
-      options: [t('السعودية', 'Saudi Arabia'), t('عُمان', 'Oman'), t('الإمارات', 'UAE'), t('الكويت', 'Kuwait')],
+      q: t('رتّب الأشهر الهجرية', 'Put these Hijri months in order'),
+      a: t('صفر، جمادى الأولى، شعبان، ذو القعدة', "Safar, Jumada al-Ula, Sha'ban, Dhu al-Qa'dah"),
+      options: [t('صفر', 'Safar'), t('جمادى الأولى', 'Jumada al-Ula'), t('شعبان', "Sha'ban"), t('ذو القعدة', "Dhu al-Qa'dah")],
     },
     {
       points: 400,
-      q: t('رتّب الدول المستضيفة لكأس العالم زمنيًا', 'Order these World Cup hosts by year'),
-      a: t('ألمانيا ٢٠٠٦، جنوب أفريقيا ٢٠١٠، البرازيل ٢٠١٤، روسيا ٢٠١٨', 'Germany 2006, South Africa 2010, Brazil 2014, Russia 2018'),
-      options: [t('ألمانيا', 'Germany'), t('جنوب أفريقيا', 'South Africa'), t('البرازيل', 'Brazil'), t('روسيا', 'Russia')],
+      q: t('رتّب الدول حسب عدد السكان، من الأكثر', 'Order by population, largest first'),
+      a: t('مصر، العراق، السعودية، الإمارات', 'Egypt, Iraq, Saudi Arabia, UAE'),
+      options: [t('مصر', 'Egypt'), t('العراق', 'Iraq'), t('السعودية', 'Saudi Arabia'), t('الإمارات', 'UAE')],
     },
     {
       points: 600,
-      q: t('رتّب الأشهر الهجرية من الأول', 'Order these Hijri months, first to last'),
-      a: t('محرم، صفر، ربيع الأول، ربيع الآخر', "Muharram, Safar, Rabi' al-Awwal, Rabi' al-Thani"),
-      options: [t('محرم', 'Muharram'), t('صفر', 'Safar'), t('ربيع الأول', "Rabi' al-Awwal"), t('ربيع الآخر', "Rabi' al-Thani")],
+      q: t('رتّب حسب المسافة الجوية من الرياض، الأقرب أولًا', 'Order by flying distance from Riyadh, nearest first'),
+      a: t('الدوحة، الكويت، دبي، مسقط', 'Doha, Kuwait City, Dubai, Muscat'),
+      options: [t('الدوحة', 'Doha'), t('الكويت', 'Kuwait City'), t('دبي', 'Dubai'), t('مسقط', 'Muscat')],
     },
     {
       points: 600,
-      q: t('رتّب الدول من الأقدم تأسيسًا', 'Order these dynasties by founding, oldest first'),
+      q: t('رتّب الدول (الخلافات) من الأقدم', 'Order these dynasties, oldest first'),
       a: t('الأموية، العباسية، الفاطمية، العثمانية', 'Umayyad, Abbasid, Fatimid, Ottoman'),
       options: [t('الأموية', 'Umayyad'), t('العباسية', 'Abbasid'), t('الفاطمية', 'Fatimid'), t('العثمانية', 'Ottoman')],
     },
-  ],
-)
-
-export const capitals = packQ(
-  {
-    id: 'capitals',
-    group: 'world',
-    kind: 'choice',
-    hue: 220,
-    glyph: '🏙️',
-    name: t('عواصم: اختر الصح', 'Capitals: pick one'),
-    blurb: t('أربعة خيارات وواحد صحيح', 'Four options, one right'),
-  },
-  [
-    { points: 200, q: t('ما عاصمة تركيا؟', 'What is the capital of Turkey?'), a: t('أنقرة', 'Ankara'), options: [t('إسطنبول', 'Istanbul'), t('أنقرة', 'Ankara'), t('إزمير', 'Izmir'), t('بورصة', 'Bursa')] },
-    { points: 200, q: t('ما عاصمة المغرب؟', 'What is the capital of Morocco?'), a: t('الرباط', 'Rabat'), options: [t('الدار البيضاء', 'Casablanca'), t('مراكش', 'Marrakesh'), t('الرباط', 'Rabat'), t('فاس', 'Fez')] },
-    { points: 200, q: t('ما عاصمة البرازيل؟', 'What is the capital of Brazil?'), a: t('برازيليا', 'Brasília'), options: [t('ريو دي جانيرو', 'Rio de Janeiro'), t('ساو باولو', 'São Paulo'), t('برازيليا', 'Brasília'), t('سلفادور', 'Salvador')] },
-    { points: 400, q: t('ما عاصمة سويسرا؟', 'What is the capital of Switzerland?'), a: t('برن', 'Bern'), options: [t('زيورخ', 'Zurich'), t('جنيف', 'Geneva'), t('بازل', 'Basel'), t('برن', 'Bern')] },
-    { points: 400, q: t('ما عاصمة نيجيريا؟', 'What is the capital of Nigeria?'), a: t('أبوجا', 'Abuja'), options: [t('لاغوس', 'Lagos'), t('أبوجا', 'Abuja'), t('كانو', 'Kano'), t('إبادان', 'Ibadan')] },
-    { points: 400, q: t('ما عاصمة نيوزيلندا؟', 'What is the capital of New Zealand?'), a: t('ويلينغتون', 'Wellington'), options: [t('أوكلاند', 'Auckland'), t('ويلينغتون', 'Wellington'), t('كرايستشيرش', 'Christchurch'), t('هاملتون', 'Hamilton')] },
-    { points: 600, q: t('ما عاصمة ميانمار؟', 'What is the capital of Myanmar?'), a: t('نايبيداو', 'Naypyidaw'), options: [t('يانغون', 'Yangon'), t('ماندالاي', 'Mandalay'), t('نايبيداو', 'Naypyidaw'), t('باغو', 'Bago')] },
-    { points: 600, q: t('ما عاصمة تنزانيا؟', 'What is the capital of Tanzania?'), a: t('دودوما', 'Dodoma'), options: [t('دار السلام', 'Dar es Salaam'), t('أروشا', 'Arusha'), t('زنجبار', 'Zanzibar'), t('دودوما', 'Dodoma')] },
-    { points: 600, q: t('ما عاصمة ساحل العاج؟', "What is the capital of Côte d'Ivoire?"), a: t('ياموسوكرو', 'Yamoussoukro'), options: [t('أبيدجان', 'Abidjan'), t('ياموسوكرو', 'Yamoussoukro'), t('بواكيه', 'Bouaké'), t('سان بيدرو', 'San-Pédro')] },
+    {
+      points: 600,
+      q: t('رتّب المحيطات من الأكبر', 'Order the oceans, largest first'),
+      a: t('الهادئ، الأطلسي، الهندي، الجنوبي', 'Pacific, Atlantic, Indian, Southern'),
+      options: [t('الهادئ', 'Pacific'), t('الأطلسي', 'Atlantic'), t('الهندي', 'Indian'), t('الجنوبي', 'Southern')],
+    },
   ],
 )

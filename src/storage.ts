@@ -1,22 +1,26 @@
-/** localStorage that never throws (private mode, sandboxed frames). */
+import { BRAND } from './brand/brand'
+
+const k = (key: string) => `${BRAND.id}.${key}`
+
+/** localStorage under the brand's prefix, never throwing (private mode, sandboxed frames). */
 export const store = {
   get(key: string): string | null {
     try {
-      return localStorage.getItem(key)
+      return localStorage.getItem(k(key))
     } catch {
       return null
     }
   },
   set(key: string, value: string) {
     try {
-      localStorage.setItem(key, value)
+      localStorage.setItem(k(key), value)
     } catch {
-      /* storage unavailable: game still works, just without saving */
+      /* storage unavailable: the game still works, just without saving */
     }
   },
   remove(key: string) {
     try {
-      localStorage.removeItem(key)
+      localStorage.removeItem(k(key))
     } catch {
       /* ignore */
     }

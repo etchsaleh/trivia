@@ -21,7 +21,7 @@ interface Wallet extends WalletState {
   demo: boolean
 }
 
-const KEY = 'majlis.wallet.v1'
+const KEY = 'wallet.v1'
 const Ctx = createContext<Wallet | null>(null)
 
 function load(): WalletState {

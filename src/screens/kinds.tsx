@@ -1,33 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
-import { flagSvg } from '../flags'
 import { useI18n } from '../i18n'
 import { playTune, type TunePlayback } from '../sound'
 import { TUNES } from '../tunes'
 import type { L } from '../types'
-
-/* ---------- Flag: starts zoomed into a corner, pulls back over time ---------- */
-export function FlagView({ code, full }: { code: string; full: boolean }) {
-  const { t } = useI18n()
-  const [reveal, setReveal] = useState(false)
-  // Zoom origin: a random spot, stable for this flag.
-  const origin = useMemo(() => `${20 + Math.random() * 60}% ${20 + Math.random() * 60}%`, [])
-  const svg = flagSvg(code)
-  const done = full || reveal
-  return (
-    <div className="flag">
-      <div className={`flag__frame ${done ? 'is-full' : ''}`}>
-        <div className="flag__art" style={{ transformOrigin: origin }} dangerouslySetInnerHTML={{ __html: svg ?? '' }} />
-      </div>
-      {!done && (
-        <button className="btn btn--link" onClick={() => setReveal(true)}>
-          <Icon name="eye" size={18} />
-          {t('showFlag')}
-        </button>
-      )}
-    </div>
-  )
-}
 
 /* ---------- Emoji rebus: each symbol drops in ---------- */
 export function EmojiView({ emoji }: { emoji: string }) {
@@ -112,27 +88,34 @@ export function TuneView({ tuneId }: { tuneId: string }) {
   )
 }
 
-/* ---------- Clues: revealed one at a time ---------- */
-export function CluesView({ clues, all }: { clues: L[]; all: boolean }) {
-  const { t, pick } = useI18n()
-  const [shown, setShown] = useState(1)
-  const n = all ? clues.length : shown
+/* ---------- Clues: three first-person clues, all at once ---------- */
+export function CluesView({ clues }: { clues: L[] }) {
+  const { pick } = useI18n()
   return (
-    <div className="clues">
-      <ol>
-        {clues.slice(0, n).map((c, i) => (
-          <li key={i}>
-            <span className="clues__n">{t('clueN', { n: i + 1 })}</span>
-            {pick(c)}
-          </li>
-        ))}
-      </ol>
-      {n < clues.length && (
-        <button className="btn btn--ghost" onClick={() => setShown(n + 1)}>
-          {t('nextClue')}
-        </button>
-      )}
-    </div>
+    <ol className="clues">
+      {clues.map((c, i) => (
+        <li key={i} style={{ animationDelay: `${i * 160}ms` }}>
+          <q>{pick(c)}</q>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/* ---------- The link: four cards, one connection ---------- */
+export function LinkView({ items }: { items: { emoji: string; text: L }[] }) {
+  const { pick } = useI18n()
+  return (
+    <ul className="link">
+      {items.map((it, i) => (
+        <li key={i} style={{ animationDelay: `${i * 120}ms` }}>
+          <span className="link__emoji" aria-hidden="true">
+            {it.emoji}
+          </span>
+          <span className="link__text">{pick(it.text)}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -158,22 +141,6 @@ export function OrderView({ items, revealed }: { items: L[]; revealed: boolean }
       </ol>
       {!revealed && <p className="muted order__hint">{t('orderHint')}</p>}
     </div>
-  )
-}
-
-/* ---------- Multiple choice ---------- */
-const LETTERS = { ar: ['أ', 'ب', 'ج', 'د'], en: ['A', 'B', 'C', 'D'] }
-export function ChoiceView({ options, answer, revealed }: { options: L[]; answer: L; revealed: boolean }) {
-  const { pick, lang } = useI18n()
-  return (
-    <ul className={`choices ${revealed ? 'is-revealed' : ''}`}>
-      {options.map((o, i) => (
-        <li key={i} className={revealed && o.en === answer.en ? 'is-right' : ''} style={{ animationDelay: `${i * 80}ms` }}>
-          <span className="choices__l">{LETTERS[lang][i]}</span>
-          {pick(o)}
-        </li>
-      ))}
-    </ul>
   )
 }
 
