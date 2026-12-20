@@ -112,14 +112,13 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
           {t('newGame')}
         </button>
         <div className="home__links">
+          <button className="btn btn--ghost home__store" onClick={() => setSheet('store')}>
+            <Icon name="ticket" size={18} />
+            {t('getGames')}
+          </button>
           <button className="btn btn--link" onClick={() => setSheet('rules')}>
             <Icon name="help" size={18} />
             {t('howToPlay')}
-          </button>
-          <span className="home__dot" aria-hidden="true" />
-          <button className="btn btn--link" onClick={() => setSheet('store')}>
-            <Icon name="ticket" size={18} />
-            {t('getGames')}
           </button>
         </div>
       </nav>
