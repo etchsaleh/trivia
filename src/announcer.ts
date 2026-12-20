@@ -1,9 +1,10 @@
 /**
  * The announcer: Brian (an Azure HD voice), pre-recorded for every question by
  * `npm run gen:announcer` into public/voice/en/. English games only; Arabic games stay silent.
- * Where the recordings aren't served (the single-file preview, offline before first use)
- * the announcer is simply quiet.
+ * Clips are fetched and played through WebAudio, which a page's media policy can't block.
+ * Where the recordings aren't served (offline before first use) the announcer is simply quiet.
  */
+import { audio } from './sound'
 import type { Lang } from './types'
 
 interface Manifest {
@@ -18,7 +19,8 @@ export type HostLine = 'welcome' | 'star' | 'steal' | 'final' | 'winner'
 
 const BASE = './voice/en/'
 let manifest: Promise<Manifest | null> | null = null
-let player: HTMLAudioElement | null = null
+let current: AudioBufferSourceNode | null = null
+let turn = 0
 
 /** Must match fnv1a in scripts/gen-announcer.mjs. */
 export function fnv1a(s: string) {
@@ -38,16 +40,24 @@ export function loadAnnouncer(): Promise<Manifest | null> {
   return manifest
 }
 
-function play(path: string) {
+async function play(path: string) {
+  hush()
+  const mine = turn
+  const a = audio()
+  if (!a) return
   try {
-    player ??= new Audio()
-    player.pause()
-    player.src = BASE + path
-    void player.play().catch(() => {
-      /* autoplay refused or file missing: stay quiet */
-    })
+    const res = await fetch(BASE + path)
+    if (!res.ok) return
+    const buf = await a.decodeAudioData(await res.arrayBuffer())
+    // A newer line (or hush) came while this one loaded: drop it.
+    if (mine !== turn) return
+    const src = a.createBufferSource()
+    src.buffer = buf
+    src.connect(a.destination)
+    src.start()
+    current = src
   } catch {
-    /* no audio on this device */
+    /* missing file or no audio on this device: stay quiet */
   }
 }
 
@@ -60,16 +70,22 @@ export async function hasClip(kind: 'q' | 'a', id: string, qText: string | undef
 
 /** Read a question (kind 'q') or its answer (kind 'a'), if recorded for this exact text. */
 export async function sayQuestion(kind: 'q' | 'a', id: string, qText: string | undefined, aText: string, lang: Lang) {
-  if (await hasClip(kind, id, qText, aText, lang)) play(`${kind}/${id}.mp3`)
+  if (await hasClip(kind, id, qText, aText, lang)) void play(`${kind}/${id}.mp3`)
 }
 
 /** A host line between questions; a random variant when there are several. */
 export async function sayHost(line: HostLine, lang: Lang) {
   if (lang !== 'en') return
   const n = (await loadAnnouncer())?.host[line] ?? 0
-  if (n) play(`host/${line}-${Math.floor(Math.random() * n)}.mp3`)
+  if (n) void play(`host/${line}-${Math.floor(Math.random() * n)}.mp3`)
 }
 
 export function hush() {
-  player?.pause()
+  turn++
+  try {
+    current?.stop()
+  } catch {
+    /* already ended */
+  }
+  current = null
 }

@@ -89,7 +89,6 @@ const STRINGS = {
   whoGotIt: { ar: 'من أجاب صح؟', en: 'Who got it right?' },
   whoClosest: { ar: 'من كان الأقرب؟', en: 'Who was closest?' },
   nobody: { ar: 'لا أحد', en: 'Nobody' },
-  backToBoard: { ar: 'رجوع للوحة', en: 'Back to board' },
   timeUp: { ar: 'انتهى الوقت', en: "Time's up" },
   pause: { ar: 'إيقاف مؤقت', en: 'Pause' },
   play: { ar: 'استئناف', en: 'Resume' },

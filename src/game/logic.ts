@@ -50,7 +50,6 @@ export type Action =
   | { type: 'buildBoard' }
   | { type: 'open'; cell: number }
   | { type: 'begin' }
-  | { type: 'cancel' }
   | { type: 'power'; id: PowerId; target?: number }
   | { type: 'steal' }
   | { type: 'reveal' }
@@ -216,14 +215,6 @@ export function reducer(s: GameState, a: Action): GameState {
 
     case 'begin':
       return s.active?.stage === 'brief' ? { ...s, active: { ...s.active, stage: 'ask' } } : s
-
-    case 'cancel': {
-      if (!s.active) return s
-      // Give back power-ups switched on for this question (except Swap, which already changed the board).
-      const refund: PowerId[] = s.active.on.filter((p) => p !== 'swap')
-      const teams = s.teams.map((t, i) => (i === s.turn ? { ...t, used: t.used.filter((p) => !refund.includes(p)) } : t))
-      return { ...s, teams, active: null }
-    }
 
     case 'power': {
       // One power-up per question. Tap another to switch, tap the same one to drop it.

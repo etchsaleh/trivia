@@ -287,13 +287,8 @@ export function Question({ state, dispatch }: Props) {
   return (
     <div className={`qv stage-${stage} kind-${q.kind} ${cell.golden ? 'is-golden' : ''}`} role="dialog" aria-modal="true" aria-label={pick(pack.name)}>
       <header className="qv__head">
-        {stage === 'ask' || stage === 'brief' ? (
-          <button className="iconbtn" onClick={() => dispatch({ type: 'cancel' })} aria-label={t('backToBoard')}>
-            <Icon name="close" />
-          </button>
-        ) : (
-          <span className="iconbtn-placeholder" />
-        )}
+        {/* No way back: once a question is open it has to be answered. */}
+        <span className="iconbtn-placeholder" />
         <div className="qv__meta">
           <span className="qv__cat">
             {pack.glyph} {pick(pack.name)}
