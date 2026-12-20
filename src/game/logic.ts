@@ -52,6 +52,7 @@ export type Action =
   | { type: 'begin' }
   | { type: 'power'; id: PowerId; target?: number }
   | { type: 'steal' }
+  | { type: 'stealNext' }
   | { type: 'reveal' }
   | { type: 'award'; team: number }
   | { type: 'adjust'; team: number; delta: number }
@@ -162,6 +163,12 @@ export function awardValue(s: GameState, team: number): number {
 /** Power-ups that still make sense once the steal is open. */
 export const STEAL_OK: PowerId[] = ['twice', 'pit', 'double']
 
+/** The teams that steal, one guess each, in play order after the team whose turn it is. */
+export const stealQueue = (s: GameState) => s.teams.map((_, i) => (s.turn + 1 + i) % s.teams.length).slice(0, s.teams.length - 1)
+
+/** The team guessing now during the steal, or null outside it. */
+export const stealer = (s: GameState) => (s.active?.stage === 'steal' ? (stealQueue(s)[s.active.stealIdx ?? 0] ?? null) : null)
+
 /** Whether the other teams get a steal on the active question. */
 export function stealAllowed(s: GameState): boolean {
   if (!s.active || s.active.on.includes('shield')) return false
@@ -250,7 +257,14 @@ export function reducer(s: GameState, a: Action): GameState {
     case 'steal':
       // Once the turn team has answered (or run out of time), the others get their go.
       if (!s.active || s.active.stage !== 'ask' || !stealAllowed(s)) return s
-      return { ...s, active: { ...s.active, stage: 'steal' } }
+      return { ...s, active: { ...s.active, stage: 'steal', stealIdx: 0 } }
+
+    case 'stealNext': {
+      // Over to the next team in the queue; the last one's guess leads to the reveal.
+      const i = s.active?.stealIdx ?? 0
+      if (s.active?.stage !== 'steal' || i >= stealQueue(s).length - 1) return s
+      return { ...s, active: { ...s.active, stealIdx: i + 1 } }
+    }
 
     case 'reveal':
       return s.active ? { ...s, active: { ...s.active, stage: 'answer' } } : s

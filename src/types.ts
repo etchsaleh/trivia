@@ -119,6 +119,8 @@ export interface ActiveQuestion {
   on: PowerId[]
   /** Index of the team targeted by The Pit, or null. */
   pitTarget: number | null
+  /** During the steal: whose go it is, as a position in stealQueue(). */
+  stealIdx?: number
 }
 
 export interface FinalRound {

@@ -9,7 +9,7 @@ import { qrPayload, QR } from '../components/SecretCard'
 import { Sheet } from '../components/Sheet'
 import { teamColor, teamStyle } from '../components/teamColors'
 import { useCountdown } from '../components/useCountdown'
-import { awardValue, powerAvailable, STEAL_OK, stealAllowed, swapCandidate, type Action } from '../game/logic'
+import { awardValue, powerAvailable, STEAL_OK, stealAllowed, stealer, stealQueue, swapCandidate, type Action } from '../game/logic'
 import { useI18n } from '../i18n'
 import { packById, questionById } from '../packs'
 import { playTune, sfx, type TunePlayback } from '../sound'
@@ -24,7 +24,8 @@ interface Props {
 }
 
 /** Resolve `var(--x)` to a concrete colour (canvas confetti needs real colours). */
-const resolveVar = (v: string) => v.replace(/var\((--[\w-]+)\)/, (_, name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim())
+const resolveVar = (v: string) =>
+  v.replace(/var\((--[\w-]+)\)/, (_, name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim())
 
 export function Question({ state, dispatch }: Props) {
   const { t, pick, num, power, powerDesc, lang } = useI18n()
@@ -65,7 +66,7 @@ export function Question({ state, dispatch }: Props) {
         : mode === 'perform'
           ? state.settings.performSeconds
           : state.settings.askSeconds
-  const timerKey = `${active.cell}-${q.id}-${mode}-${stage === 'brief' ? 'brief' : 'run'}`
+  const timerKey = `${active.cell}-${q.id}-${mode}-${stage === 'brief' ? 'brief' : 'run'}-${active.stealIdx ?? 0}`
 
   useEffect(() => {
     setTimeUp(false)
@@ -110,11 +111,23 @@ export function Question({ state, dispatch }: Props) {
   const urgent = secsLeft <= 10 && !revealed
   const shield = active.on.includes('shield')
   const twoTeams = state.teams.length === 2
-  const stealLabel = twoTeams ? t('stealFor', { team: state.teams[1 - state.turn].name }) : t('stealForAll')
+  // The steal goes round the other teams one at a time, in play order.
+  const queue = stealQueue(state)
+  const stealIdx = active.stealIdx ?? 0
+  const thief = stealer(state)
+  const lastThief = stealIdx >= queue.length - 1
+  const stealLabel = t('stealFor', { team: state.teams[thief ?? queue[0]].name })
 
   const canSteal = stealAllowed(state)
-  const otherName = twoTeams ? state.teams[1 - state.turn].name : t('otherTeams')
+  const otherName = state.teams[queue[0]].name
   const locked = active.on[0] === 'swap'
+
+  // A stealing team's time is up: over to the next team after a beat (the last one waits for the reveal).
+  useEffect(() => {
+    if (!timeUp || stage !== 'steal' || lastThief) return
+    const id = setTimeout(() => dispatch({ type: 'stealNext' }), 1400)
+    return () => clearTimeout(id)
+  }, [timeUp, stage, lastThief, stealIdx, dispatch])
 
   // Time's up for the first team: the steal opens by itself after a beat.
   useEffect(() => {
@@ -155,10 +168,13 @@ export function Question({ state, dispatch }: Props) {
         hush()
         const pb = playTune(TUNES.havanagila)
         setStolen(team)
-        const timer = window.setTimeout(() => {
-          stealTune.current = null
-          dispatch({ type: 'award', team })
-        }, (pb ? pb.duration : 2) * 1000 + 400)
+        const timer = window.setTimeout(
+          () => {
+            stealTune.current = null
+            dispatch({ type: 'award', team })
+          },
+          (pb ? pb.duration : 2) * 1000 + 400,
+        )
         stealTune.current = { pb, timer }
         return
       }
@@ -172,7 +188,7 @@ export function Question({ state, dispatch }: Props) {
   }
 
   const timerColor = mode === 'steal' ? 'var(--team-2)' : mode === 'call' ? 'var(--accent)' : 'var(--team-1)'
-  const pillTeam = stage === 'steal' && twoTeams ? 1 - state.turn : state.turn
+  const pillTeam = thief ?? state.turn
   const art = q.art
   const picturePrompt = !art
     ? t('picturePrompt')
@@ -186,7 +202,15 @@ export function Question({ state, dispatch }: Props) {
           ? t('monoPrompt')
           : t('picturePrompt')
   const defaultPrompt =
-    q.kind === 'picture' ? picturePrompt : q.kind === 'link' ? t('linkPrompt') : q.kind === 'clues' ? t('cluesPrompt') : q.kind === 'tune' ? t('tunePrompt') : ''
+    q.kind === 'picture'
+      ? picturePrompt
+      : q.kind === 'link'
+        ? t('linkPrompt')
+        : q.kind === 'clues'
+          ? t('cluesPrompt')
+          : q.kind === 'tune'
+            ? t('tunePrompt')
+            : ''
   const prompt = q.q ? pick(q.q) : defaultPrompt
   const bigQuestion = ['text', 'order', 'closest', 'video'].includes(q.kind)
 
@@ -285,7 +309,12 @@ export function Question({ state, dispatch }: Props) {
   useEffect(() => () => hush(), [])
 
   return (
-    <div className={`qv stage-${stage} kind-${q.kind} ${cell.golden ? 'is-golden' : ''}`} role="dialog" aria-modal="true" aria-label={pick(pack.name)}>
+    <div
+      className={`qv stage-${stage} kind-${q.kind} ${cell.golden ? 'is-golden' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={pick(pack.name)}
+    >
       <header className="qv__head">
         {/* No way back: once a question is open it has to be answered. */}
         <span className="iconbtn-placeholder" />
@@ -298,7 +327,7 @@ export function Question({ state, dispatch }: Props) {
           </span>
         </div>
         <span className="pill pill--team" style={teamStyle(pillTeam)}>
-          {stage === 'steal' ? t('stealOpen') : turnTeam.name}
+          {thief !== null ? `${t('stealOpen')} · ${state.teams[thief].name}` : turnTeam.name}
         </span>
       </header>
 
@@ -389,7 +418,7 @@ export function Question({ state, dispatch }: Props) {
             {stage === 'ask' &&
               (canSteal ? (
                 <>
-                  <p className="dock__label">{t('askFlow', { team: turnTeam.name, other: otherName })}</p>
+                  <p className="dock__label">{t(twoTeams ? 'askFlow' : 'askFlowMany', { team: turnTeam.name, other: otherName })}</p>
                   <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'steal' })}>
                     {t('toSteal', { other: otherName })}
                   </button>
@@ -401,19 +430,39 @@ export function Question({ state, dispatch }: Props) {
               ))}
             {stage === 'steal' && (
               <>
-                <p className="dock__label">{t('stealFlow', { other: otherName })}</p>
-                <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'reveal' })}>
-                  {t('showAnswer')}
-                </button>
+                <p className="dock__label">
+                  {twoTeams
+                    ? t('stealFlow', { other: otherName })
+                    : t('stealTurn', { team: state.teams[thief ?? queue[0]].name, n: num(stealIdx + 1), total: num(queue.length) })}
+                </p>
+                {lastThief ? (
+                  <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'reveal' })}>
+                    {t('showAnswer')}
+                  </button>
+                ) : (
+                  <button
+                    className="btn btn--primary btn--xl"
+                    style={teamStyle(queue[stealIdx + 1])}
+                    onClick={() => dispatch({ type: 'stealNext' })}
+                  >
+                    {t('nextSteal', { team: state.teams[queue[stealIdx + 1]].name })}
+                  </button>
+                )}
               </>
             )}
             {stage === 'answer' && (
               <>
                 <p className="dock__label">{q.kind === 'closest' ? t('whoClosest') : t('whoGotIt')}</p>
-                {canSteal && <p className="dock__hint">{t('firstWins', { team: turnTeam.name })}</p>}
+                {canSteal && <p className="dock__hint">{t('oneRight')}</p>}
                 <div className="award" data-n={state.teams.length + 1}>
                   {state.teams.map((team, i) => (
-                    <button key={i} className="btn btn--team" style={teamStyle(i)} onClick={() => award(i)} disabled={burst > 0 || stolen !== null}>
+                    <button
+                      key={i}
+                      className="btn btn--team"
+                      style={teamStyle(i)}
+                      onClick={() => award(i)}
+                      disabled={burst > 0 || stolen !== null}
+                    >
                       {team.name}
                       <small>
                         +{num(awardValue(state, i))}
