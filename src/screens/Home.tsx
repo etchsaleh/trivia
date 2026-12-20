@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../components/Icon'
-import { Band } from '../components/Band'
 import { Logo } from '../brand/Logo'
 import { SettingsPanel } from '../components/SettingsPanel'
 import { Sheet } from '../components/Sheet'
@@ -21,7 +20,9 @@ interface Props {
 /** The intro (jingle with the logo) runs once per visit to the site, when it first opens. */
 let introShown = false
 /** When "يلا نلعب" is sung in the jingle (seconds from its start): the tagline lands on each word. */
-const SUNG_AT = [3.95, 4.35]
+const SUNG_AT = [3.75, 4.15]
+/** Pop at `at`, then bob once it has landed (the second word a beat behind the first). */
+const delays = (at: number, i: number) => `${at}s, ${at + 0.75 + i * 0.4}s`
 
 export function Home({ canResume, onNew, onResume, settings, onSettings }: Props) {
   const { t, rules, lang, setLang } = useI18n()
@@ -94,12 +95,11 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
         </h1>
         <p className="home__tagline" lang="ar" dir="rtl">
           {['يلا', 'نلعب'].map((w, i) => (
-            <span key={w} style={{ animationDelay: `${sung ? SUNG_AT[i] : 1 + i * 0.3}s` }}>
+            <span key={w} style={{ animationDelay: delays(sung ? SUNG_AT[i] : 1 + i * 0.3, i) }}>
               {w}
             </span>
           ))}
         </p>
-        <Band height={28} a="var(--team-2)" className="home__band" />
       </section>
 
       <nav className="home__actions">
