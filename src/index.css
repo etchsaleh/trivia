@@ -346,11 +346,40 @@ ul {
 }
 
 .home__tagline {
-  margin-top: 1.25rem;
-  text-align: center;
-  font-size: var(--fs-2);
-  color: var(--text-dim);
-  text-wrap: balance;
+  display: flex;
+  justify-content: center;
+  gap: 0.35em;
+  margin-top: 1rem;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4.5vw, 2.8rem);
+  line-height: 1.3;
+  color: var(--accent);
+  text-shadow: 0 0.08em 0 color-mix(in srgb, var(--accent) 35%, #000);
+}
+
+/* Each word pops up as it is sung. */
+.home__tagline span {
+  display: inline-block;
+  animation: tag-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes tag-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) scale(0.6) rotate(-6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__tagline span {
+    animation-name: tag-fade;
+  }
+}
+
+@keyframes tag-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .home__actions {

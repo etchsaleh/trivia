@@ -20,6 +20,8 @@ interface Props {
 
 /** The intro (jingle with the logo) runs once per visit to the site, when it first opens. */
 let introShown = false
+/** When "يلا نلعب" is sung in the jingle (seconds from its start): the tagline lands on each word. */
+const SUNG_AT = [4.3, 4.72]
 
 export function Home({ canResume, onNew, onResume, settings, onSettings }: Props) {
   const { t, rules, lang, setLang } = useI18n()
@@ -28,9 +30,11 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
   // 'check': deciding whether sound may start on its own; 'tap': waiting for a tap to start; 'go': home is shown.
   const [intro, setIntro] = useState<'check' | 'tap' | 'go'>(() => (introShown || !settings.sound ? 'go' : 'check'))
 
+  // Tagline word delays: in time with the song when it plays, else just after the logo lands.
+  const [sung, setSung] = useState(false)
   const begin = async () => {
     introShown = true
-    await playIntro()
+    setSung(await playIntro())
     setIntro('go')
   }
 
@@ -89,6 +93,13 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
           <Logo />
         </h1>
         <Band height={28} a="var(--team-2)" className="home__band" />
+        <p className="home__tagline" lang="ar" dir="rtl">
+          {['يلا', 'نلعب'].map((w, i) => (
+            <span key={w} style={{ animationDelay: `${sung ? SUNG_AT[i] : 1 + i * 0.3}s` }}>
+              {w}
+            </span>
+          ))}
+        </p>
       </section>
 
       <nav className="home__actions">
