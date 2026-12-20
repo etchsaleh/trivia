@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../components/Icon'
-import { Band } from '../components/Band'
 import { Logo } from '../brand/Logo'
 import { SettingsPanel } from '../components/SettingsPanel'
 import { Sheet } from '../components/Sheet'
@@ -99,7 +98,6 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
             </span>
           ))}
         </p>
-        <Band height={28} a="var(--team-2)" className="home__band" />
       </section>
 
       <nav className="home__actions">
