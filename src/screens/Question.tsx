@@ -8,7 +8,7 @@ import { qrPayload, QR } from '../components/SecretCard'
 import { Sheet } from '../components/Sheet'
 import { teamColor, teamStyle } from '../components/teamColors'
 import { useCountdown } from '../components/useCountdown'
-import { awardValue, powerAvailable, swapCandidate, type Action } from '../game/logic'
+import { awardValue, powerAvailable, STEAL_OK, stealAllowed, swapCandidate, type Action } from '../game/logic'
 import { useI18n } from '../i18n'
 import { packById, questionById } from '../packs'
 import { playTune, sfx } from '../sound'
@@ -98,7 +98,23 @@ export function Question({ state, dispatch }: Props) {
   const twoTeams = state.teams.length === 2
   const stealLabel = twoTeams ? t('stealFor', { team: state.teams[1 - state.turn].name }) : t('stealForAll')
 
+  const canSteal = stealAllowed(state)
+  const otherName = twoTeams ? state.teams[1 - state.turn].name : t('otherTeams')
+  const locked = active.on[0] === 'swap'
+
+  // Time's up for the first team: the steal opens by itself after a beat.
+  useEffect(() => {
+    if (!timeUp || stage !== 'ask' || !canSteal) return
+    const id = setTimeout(() => dispatch({ type: 'steal' }), 1400)
+    return () => clearTimeout(id)
+  }, [timeUp, stage, canSteal, dispatch])
+
   const usePower = (id: PowerId) => {
+    if (active.on.includes(id)) {
+      sfx.tap()
+      dispatch({ type: 'power', id })
+      return
+    }
     if (id === 'pit' && !twoTeams) {
       setPitChooser(true)
       return
@@ -110,7 +126,7 @@ export function Question({ state, dispatch }: Props) {
   const award = (team: number) => {
     if (team >= 0) {
       // Another team answered the turn team's question: that's a steal.
-      if (team !== state.turn && mode !== 'call') playTune(TUNES.havanagila)
+      if (team !== state.turn && q.kind !== 'closest') playTune(TUNES.havanagila)
       else sfx.correct()
       setBurstColor([resolveVar(teamColor(team)), resolveVar('var(--paper)'), resolveVar('var(--accent)')])
       setBurst(Date.now())
@@ -263,11 +279,16 @@ export function Question({ state, dispatch }: Props) {
             </section>
           )}
 
-          {(stage === 'ask' || stage === 'brief') && (
+          {stage !== 'answer' && (
             <section className="lifelines" style={teamStyle(state.turn)} aria-label={t('powers')}>
               {turnTeam.powers.map((id) => {
                 const on = active.on.includes(id)
-                const available = powerAvailable(turnTeam, id) && (id !== 'swap' || !!swapCandidate(state, active.cell))
+                const available = on
+                  ? id !== 'swap'
+                  : !locked &&
+                    powerAvailable(turnTeam, id) &&
+                    (stage !== 'steal' || STEAL_OK.includes(id)) &&
+                    (id !== 'swap' || !!swapCandidate(state, active.cell))
                 return (
                   <button
                     key={id}
@@ -282,6 +303,7 @@ export function Question({ state, dispatch }: Props) {
                   </button>
                 )
               })}
+              <p className="lifelines__hint">{locked ? t('powerLocked') : t('powerOne')}</p>
             </section>
           )}
 
@@ -305,33 +327,38 @@ export function Question({ state, dispatch }: Props) {
               </button>
             )}
             {stage === 'ask' &&
-              (shield ? (
+              (canSteal ? (
+                <>
+                  <p className="dock__label">{t('askFlow', { team: turnTeam.name, other: otherName })}</p>
+                  <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'steal' })}>
+                    {t('toSteal', { other: otherName })}
+                  </button>
+                </>
+              ) : (
                 <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'reveal' })}>
                   {t('showAnswer')}
                 </button>
-              ) : (
-                <div className="row">
-                  <button className="btn btn--ghost" onClick={() => dispatch({ type: 'steal' })}>
-                    {t('wrongSteal')}
-                  </button>
-                  <button className="btn btn--primary" onClick={() => dispatch({ type: 'reveal' })}>
-                    {t('showAnswer')}
-                  </button>
-                </div>
               ))}
             {stage === 'steal' && (
-              <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'reveal' })}>
-                {t('showAnswer')}
-              </button>
+              <>
+                <p className="dock__label">{t('stealFlow', { other: otherName })}</p>
+                <button className="btn btn--primary btn--xl" onClick={() => dispatch({ type: 'reveal' })}>
+                  {t('showAnswer')}
+                </button>
+              </>
             )}
             {stage === 'answer' && (
               <>
                 <p className="dock__label">{q.kind === 'closest' ? t('whoClosest') : t('whoGotIt')}</p>
+                {canSteal && <p className="dock__hint">{t('firstWins', { team: turnTeam.name })}</p>}
                 <div className="award" data-n={state.teams.length + 1}>
                   {state.teams.map((team, i) => (
                     <button key={i} className="btn btn--team" style={teamStyle(i)} onClick={() => award(i)} disabled={burst > 0}>
                       {team.name}
-                      <small>+{num(awardValue(state, i))}</small>
+                      <small>
+                        +{num(awardValue(state, i))}
+                        {canSteal && i !== state.turn ? ` · ${t('stealTag')}` : ''}
+                      </small>
                     </button>
                   ))}
                   <button className="btn btn--ghost" onClick={() => award(-1)} disabled={burst > 0}>

@@ -294,6 +294,18 @@ ul {
   font-weight: 600;
 }
 
+.dock__hint,
+.lifelines__hint {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+.lifelines__hint {
+  grid-column: 1 / -1;
+}
+
 /* ============ Home ============ */
 .home {
   min-height: 100dvh;

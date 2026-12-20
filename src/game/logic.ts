@@ -1,6 +1,6 @@
 import { PACKS, packById, questionById } from '../packs'
 import { store } from '../storage'
-import type { Cell, GameState, PowerId, Question, Settings, Team } from '../types'
+import type { ActiveQuestion, Cell, GameState, PowerId, Question, Settings, Team } from '../types'
 import { isPerformer, POWERS, POWERS_PER_TEAM, TIERS } from '../types'
 
 export const MIN_TEAMS = 2
@@ -158,6 +158,16 @@ export function awardValue(s: GameState, team: number): number {
   return pts
 }
 
+/** Power-ups that still make sense once the steal is open. */
+export const STEAL_OK: PowerId[] = ['twice', 'pit', 'double']
+
+/** Whether the other teams get a steal on the active question. */
+export function stealAllowed(s: GameState): boolean {
+  if (!s.active || s.active.on.includes('shield')) return false
+  const q = questionById(s.cells[s.active.cell].questionId)
+  return q?.kind !== 'closest'
+}
+
 export const powerAvailable = (t: Team, id: PowerId) => t.powers.includes(id) && !t.used.includes(id)
 
 /* ---------- reducer ---------- */
@@ -214,12 +224,20 @@ export function reducer(s: GameState, a: Action): GameState {
     }
 
     case 'power': {
+      // One power-up per question. Tap another to switch, tap the same one to drop it.
+      // The choice stays open until the answer is shown; Swap locks it (the question changed).
       const act = s.active
-      if (!act || (act.stage !== 'ask' && act.stage !== 'brief')) return s
-      const team = s.teams[s.turn]
-      if (!powerAvailable(team, a.id)) return s
-      let active = { ...act, on: [...act.on, a.id] }
+      if (!act || act.stage === 'answer') return s
+      const current = act.on[0]
+      if (current === 'swap') return s
+      const refund = (t: Team) => (current ? { ...t, used: t.used.filter((p) => p !== current) } : t)
+      let teams = s.teams.map((t, i) => (i === s.turn ? refund(t) : t))
+      let active: ActiveQuestion = { ...act, on: [], pitTarget: null }
+      if (current === a.id) return { ...s, teams, active }
+      if (act.stage === 'steal' && !STEAL_OK.includes(a.id)) return s
+      if (!powerAvailable(teams[s.turn], a.id)) return s
       let cells = s.cells
+      active = { ...active, on: [a.id] }
       if (a.id === 'pit') {
         const target = a.target ?? (s.teams.length === 2 ? 1 - s.turn : undefined)
         if (target === undefined || target === s.turn) return s
@@ -232,12 +250,13 @@ export function reducer(s: GameState, a: Action): GameState {
         const q = questionById(next)
         active = { ...active, stage: q && isPerformer(q.kind) ? 'brief' : 'ask' }
       }
-      const teams = s.teams.map((t, i) => (i === s.turn ? { ...t, used: [...t.used, a.id] } : t))
+      teams = teams.map((t, i) => (i === s.turn ? { ...t, used: [...t.used, a.id] } : t))
       return { ...s, teams, cells, active }
     }
 
     case 'steal':
-      if (!s.active || s.active.on.includes('shield')) return s
+      // Once the turn team has answered (or run out of time), the others get their go.
+      if (!s.active || s.active.stage !== 'ask' || !stealAllowed(s)) return s
       return { ...s, active: { ...s.active, stage: 'steal' } }
 
     case 'reveal':
