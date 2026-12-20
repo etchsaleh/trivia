@@ -102,15 +102,6 @@ ul {
   flex: none;
 }
 
-.band--progress {
-  clip-path: inset(0 calc(100% - var(--p)) 0 0);
-  transition: clip-path 0.12s linear;
-}
-
-[dir='rtl'] .band--progress {
-  clip-path: inset(0 0 0 calc(100% - var(--p)));
-}
-
 /* ============ Buttons ============ */
 .btn {
   display: inline-flex;
@@ -386,6 +377,43 @@ ul {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+/* Secondary actions stay quiet so New game owns the screen. */
+.home__links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+.home__links .btn--link {
+  color: var(--text-dim);
+}
+
+.home__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  opacity: 0.6;
+}
+
+/* A soft stage light behind the logo, across the whole screen. */
+.home {
+  isolation: isolate;
+}
+
+.home::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(48rem 26rem at 50% 32%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
+    radial-gradient(70rem 30rem at 50% 115%, color-mix(in srgb, var(--team-2) 10%, transparent), transparent 70%);
 }
 
 .rules {
@@ -980,9 +1008,49 @@ ul {
   font-variant-numeric: tabular-nums;
 }
 
-.timer .band {
+/* The countdown: the home screen's woven band. Time left at full strength, time used faded. */
+.tbar {
+  position: relative;
+  height: 28px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--paper) 8%, transparent);
+  overflow: hidden;
+}
+
+.tbar__track {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+}
+
+.tbar__fill {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* The weave keeps the track's full width, so it doesn't slide as the fill shrinks. */
+.tbar__weave {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  height: 100%;
+}
+
+.tbar.is-urgent {
+  --tc: var(--danger);
+  animation: tbar-pulse 1s ease-in-out infinite;
+}
+
+@keyframes tbar-pulse {
+  50% {
+    box-shadow: 0 0 16px color-mix(in srgb, var(--danger) 60%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tbar.is-urgent {
+    animation: none;
+  }
 }
 
 .timer.is-urgent .timer__num {

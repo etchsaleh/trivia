@@ -26,7 +26,6 @@ export const PACKS: Pack[] = [
   egyptMusic,
   actShows,
   football,
-  drawIt,
   whoAmI,
   countryShapes,
   gulf,
@@ -52,7 +51,7 @@ export const PACKS: Pack[] = [
 ]
 
 export const GROUPS: { id: GroupId; name: L; glyph: string }[] = [
-  { id: 'play', name: { ar: 'تمثيل ورسم', en: 'Act & draw' }, glyph: '🎭' },
+  { id: 'play', name: { ar: 'تمثيل ووصف', en: 'Act & describe' }, glyph: '🎭' },
   { id: 'music', name: { ar: 'موسيقى', en: 'Music' }, glyph: '🎵' },
   { id: 'general', name: { ar: 'ثقافة عامة', en: 'General' }, glyph: '💡' },
   { id: 'world', name: { ar: 'العالم', en: 'World' }, glyph: '🌍' },
@@ -64,10 +63,13 @@ export const GROUPS: { id: GroupId; name: L; glyph: string }[] = [
   { id: 'science', name: { ar: 'علوم وطبيعة', en: 'Science & nature' }, glyph: '🔬' },
 ]
 
-export const packById = (id: string) => PACKS.find((p) => p.id === id)
+/** Packs taken out of the catalogue: still found by id, so a game already using one plays on. */
+const RETIRED = [drawIt]
+
+export const packById = (id: string) => PACKS.find((p) => p.id === id) ?? RETIRED.find((p) => p.id === id)
 
 export const questionById = (id: string) => {
-  for (const p of PACKS) {
+  for (const p of [...PACKS, ...RETIRED]) {
     const q = p.questions.find((x) => x.id === id)
     if (q) return q
   }

@@ -10,8 +10,6 @@ interface Props {
   ground?: string
   /** Band height in px; the pattern scales with it. */
   height?: number
-  /** 0..1: how much of the band is still showing (used by timers). */
-  progress?: number
   className?: string
 }
 
@@ -46,13 +44,11 @@ const PATTERNS: Record<typeof BRAND.pattern, (a: string, b: string, ground: stri
 }
 
 /** The brand's decorative band (see BRAND.pattern). Drawn as an SVG pattern so it stays crisp. */
-export function Band({ a = 'var(--team-1)', b = 'var(--ink)', ground = 'var(--paper)', height = 20, progress, className = '' }: Props) {
+export function Band({ a = 'var(--team-1)', b = 'var(--ink)', ground = 'var(--paper)', height = 20, className = '' }: Props) {
   const id = useId().replace(/:/g, '')
   const s = height / 20
-  const style =
-    progress === undefined ? undefined : ({ ['--p' as string]: `${Math.max(0, Math.min(1, progress)) * 100}%` } as React.CSSProperties)
   return (
-    <svg className={`band ${progress !== undefined ? 'band--progress' : ''} ${className}`} width="100%" height={height} aria-hidden="true" style={style}>
+    <svg className={`band ${className}`} width="100%" height={height} aria-hidden="true">
       <defs>
         <pattern id={id} width={20 * s} height={20 * s} patternUnits="userSpaceOnUse">
           <g transform={`scale(${s})`}>{PATTERNS[BRAND.pattern](a, b, ground)}</g>

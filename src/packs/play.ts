@@ -30,6 +30,8 @@ export const actIt = packQ(
   ],
 )
 
+// Not in the catalogue for now: drawing on the shared screen will come back when the performer's
+// phone can be the drawing pad (needs a live link between phone and screen).
 export const drawIt = packQ(
   {
     id: 'draw-it',
