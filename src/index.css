@@ -1860,6 +1860,72 @@ ul {
   }
 }
 
+/* Steal celebration: stays up while the steal tune plays */
+.steal-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--team) 45%, transparent) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 70%);
+  backdrop-filter: blur(3px);
+  animation: steal-in 0.35s ease-out both;
+}
+
+.steal-splash__title {
+  font-family: var(--display);
+  font-size: clamp(3rem, 13vw, 6.5rem);
+  line-height: 1.15;
+  color: var(--paper);
+  text-shadow: 0 0.06em 0 var(--team), 0 0.12em 0.3em rgb(0 0 0 / 0.4);
+  animation:
+    splash-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.5) both,
+    steal-dance 0.71s ease-in-out 0.6s infinite alternate;
+}
+
+.steal-splash__team {
+  font-size: var(--fs-2);
+  font-weight: 700;
+  padding: 0.3rem 1.1rem;
+  border-radius: 999px;
+  background: var(--team);
+  color: var(--ink);
+}
+
+.steal-splash__pts {
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  color: var(--accent);
+}
+
+.steal-splash__skip {
+  margin-top: 1rem;
+}
+
+@keyframes steal-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes steal-dance {
+  from {
+    transform: rotate(-4deg) scale(1);
+  }
+  to {
+    transform: rotate(4deg) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steal-splash__title {
+    animation: none;
+  }
+}
+
 /* Emoji */
 .emoji {
   display: flex;

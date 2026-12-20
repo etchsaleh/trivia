@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Band } from '../components/Band'
 import { Confetti } from '../components/fx'
 import { Icon } from '../components/Icon'
@@ -11,7 +11,7 @@ import { useCountdown } from '../components/useCountdown'
 import { awardValue, powerAvailable, STEAL_OK, stealAllowed, swapCandidate, type Action } from '../game/logic'
 import { useI18n } from '../i18n'
 import { packById, questionById } from '../packs'
-import { playTune, sfx } from '../sound'
+import { playTune, sfx, type TunePlayback } from '../sound'
 import { TUNES } from '../tunes'
 import type { GameState, PowerId } from '../types'
 import { isPerformer } from '../types'
@@ -39,6 +39,19 @@ export function Question({ state, dispatch }: Props) {
   const [splash, setSplash] = useState(cell.golden)
   const [burst, setBurst] = useState(0)
   const [burstColor, setBurstColor] = useState<string[]>([])
+  /** Team celebrating a steal: the screen stays while the tune plays. */
+  const [stolen, setStolen] = useState<number | null>(null)
+  const stealTune = useRef<{ pb: TunePlayback | null; timer: number } | null>(null)
+  useEffect(
+    () => () => {
+      const st = stealTune.current
+      if (st) {
+        window.clearTimeout(st.timer)
+        st.pb?.stop()
+      }
+    },
+    [],
+  )
 
   const stage = active.stage
   const revealed = stage === 'answer'
@@ -123,13 +136,31 @@ export function Question({ state, dispatch }: Props) {
     dispatch({ type: 'power', id })
   }
 
+  const finishSteal = () => {
+    const st = stealTune.current
+    if (!st || stolen === null) return
+    window.clearTimeout(st.timer)
+    st.pb?.stop()
+    stealTune.current = null
+    dispatch({ type: 'award', team: stolen })
+  }
+
   const award = (team: number) => {
     if (team >= 0) {
-      // Another team answered the turn team's question: that's a steal.
-      if (team !== state.turn && q.kind !== 'closest') playTune(TUNES.havanagila)
-      else sfx.correct()
       setBurstColor([resolveVar(teamColor(team)), resolveVar('var(--paper)'), resolveVar('var(--accent)')])
       setBurst(Date.now())
+      // Another team answered the turn team's question: that's a steal. Celebrate until the tune ends.
+      if (team !== state.turn && q.kind !== 'closest') {
+        const pb = playTune(TUNES.havanagila)
+        setStolen(team)
+        const timer = window.setTimeout(() => {
+          stealTune.current = null
+          dispatch({ type: 'award', team })
+        }, (pb ? pb.duration : 2) * 1000 + 400)
+        stealTune.current = { pb, timer }
+        return
+      }
+      sfx.correct()
       // Let the burst start before the view closes.
       setTimeout(() => dispatch({ type: 'award', team }), 450)
     } else {
@@ -353,7 +384,7 @@ export function Question({ state, dispatch }: Props) {
                 {canSteal && <p className="dock__hint">{t('firstWins', { team: turnTeam.name })}</p>}
                 <div className="award" data-n={state.teams.length + 1}>
                   {state.teams.map((team, i) => (
-                    <button key={i} className="btn btn--team" style={teamStyle(i)} onClick={() => award(i)} disabled={burst > 0}>
+                    <button key={i} className="btn btn--team" style={teamStyle(i)} onClick={() => award(i)} disabled={burst > 0 || stolen !== null}>
                       {team.name}
                       <small>
                         +{num(awardValue(state, i))}
@@ -361,7 +392,7 @@ export function Question({ state, dispatch }: Props) {
                       </small>
                     </button>
                   ))}
-                  <button className="btn btn--ghost" onClick={() => award(-1)} disabled={burst > 0}>
+                  <button className="btn btn--ghost" onClick={() => award(-1)} disabled={burst > 0 || stolen !== null}>
                     {t('nobody')}
                   </button>
                 </div>
@@ -379,6 +410,17 @@ export function Question({ state, dispatch }: Props) {
       )}
 
       <Confetti fire={burst} colors={burstColor} amount={90} />
+
+      {stolen !== null && (
+        <div className="steal-splash" style={teamStyle(stolen)} aria-live="assertive">
+          <span className="steal-splash__title">{t('stolen')}</span>
+          <span className="steal-splash__team">{state.teams[stolen].name}</span>
+          <span className="steal-splash__pts">+{num(awardValue(state, stolen))}</span>
+          <button className="btn btn--ghost steal-splash__skip" onClick={finishSteal}>
+            {t('skip')}
+          </button>
+        </div>
+      )}
 
       <Sheet open={pitChooser} onClose={() => setPitChooser(false)} title={t('pitWho')}>
         <p className="sheet__text">{powerDesc('pit', 0)}</p>

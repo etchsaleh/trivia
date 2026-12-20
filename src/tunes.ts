@@ -2,22 +2,25 @@
  * Melodies written as notes and synthesized in the browser (no audio files).
  * Format: "NOTE:beats" (C#4:1.5 is C sharp, octave 4, one and a half beats), R = rest.
  * `voice` picks the synth sound: soft (default, music box), lead (bright riff),
- * bass (low and punchy).
+ * bass (low and punchy), reed (warm clarinet with vibrato).
  */
 export interface Tune {
   id: string
   bpm: number
   notes: string
-  voice?: 'soft' | 'lead' | 'bass'
+  voice?: 'soft' | 'lead' | 'bass' | 'reed'
+  /** Optional backing line, same format; join notes with + for a chord (E3+G#3+B3). */
+  accomp?: string
 }
 
 export const TUNES: Record<string, Tune> = {
-  // Played when a team wins a steal (traditional melody, opening phrase).
+  // Played when a team wins a steal: the opening of the traditional song, slow then fast.
   havanagila: {
     id: 'havanagila',
     bpm: 168,
-    voice: 'lead',
-    notes: 'E5 E5:.5 G#5:.5 F5:.5 E5:1.5 E5 E5:.5 G#5:.5 F5:.5 E5:1.5 G#5 G#5:.5 B5:.5 A5:.5 G#5:1.5 F5 A5:.5 G#5:.5 F5:.5 E5:2',
+    voice: 'reed',
+    notes: 'E4:1 E4:1 G#4:1 F4:1 E4:2 G#4:1 G#4:1 B4:1 A4:1 G#4:2 A4:1 A4:1 C5:1 B4:1 A4:2 G#4:1 F4:1 E4:1 F4:1 G#4:2 E4:.5 E4:.5 G#4:.5 F4:.5 E4:1 G#4:.5 G#4:.5 B4:.5 A4:.5 G#4:1 A4:.5 A4:.5 C5:.5 B4:.5 A4:1 G#4:.5 F4:.5 E4:2',
+    accomp: 'E2:1 E3+G#3+B3:1 E2:1 E3+G#3+B3:1 E2:1 E3+G#3+B3:1 E2:1 E3+G#3+B3:1 E2:1 E3+G#3+B3:1 E2:1 E3+G#3+B3:1 A2:1 A3+C4+E3:1 A2:1 A3+C4+E3:1 A2:1 A3+C4+E3:1 E2:1 E3+G#3+B3:1 E2:1 E3+G#3+B3:1 E2:1 E3+G#3+B3:1 E2:.5 E3+G#3+B3:.5 E2:.5 E3+G#3+B3:.5 E2:.5 E3+G#3+B3:.5 E2:.5 E3+G#3+B3:.5 E2:.5 E3+G#3+B3:.5 E2:.5 E3+G#3+B3:.5 A2:.5 A3+C4+E3:.5 A2:.5 A3+C4+E3:.5 A2:.5 A3+C4+E3:.5 E2:.5 E3+G#3+B3:.5 E2+B2+E3+G#3:2',
   },
   twinkle: {
     id: 'twinkle',
@@ -124,21 +127,29 @@ Object.assign(TUNES, {
 
 const SEMI: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
-/** Parse "C#4:1.5" into frequency (Hz, 0 for rest) and beats. */
-export function parseTune(t: Tune): { freq: number; beats: number }[] {
-  return t.notes
+const noteFreq = (n: string) => {
+  const m = /^([A-G])([#b]?)(\d)$/.exec(n)
+  if (!m) throw new Error(`Bad note ${n}`)
+  const semi = SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0)
+  const midi = (parseInt(m[3]) + 1) * 12 + semi
+  return 440 * Math.pow(2, (midi - 69) / 12)
+}
+
+/** Parse "C#4:1.5" (or a chord "E3+G#3:2") into frequencies (empty for a rest) and beats. */
+export function parseLine(line: string): { freqs: number[]; beats: number }[] {
+  return line
     .trim()
     .split(/\s+/)
     .map((tok) => {
       const [n, b] = tok.split(':')
       const beats = b ? parseFloat(b) : 1
-      if (n === 'R') return { freq: 0, beats }
-      const m = /^([A-G])([#b]?)(\d)$/.exec(n)
-      if (!m) throw new Error(`Bad note ${tok}`)
-      const semi = SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0)
-      const midi = (parseInt(m[3]) + 1) * 12 + semi
-      return { freq: 440 * Math.pow(2, (midi - 69) / 12), beats }
+      return { freqs: n === 'R' ? [] : n.split('+').map(noteFreq), beats }
     })
+}
+
+/** The melody line as single notes (freq 0 for a rest). */
+export function parseTune(t: Tune): { freq: number; beats: number }[] {
+  return parseLine(t.notes).map((n) => ({ freq: n.freqs[0] ?? 0, beats: n.beats }))
 }
 
 export const tuneSeconds = (t: Tune) => (parseTune(t).reduce((s, n) => s + n.beats, 0) * 60) / t.bpm

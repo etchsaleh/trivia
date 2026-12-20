@@ -66,6 +66,8 @@ const STRINGS = {
   toSteal: { ar: 'تمّت الإجابة: دور {other}', en: 'Answer given: over to {other}' },
   stealFlow: { ar: 'يقول {other} إجابتهم الآن، ثم اكشفوا الإجابة.', en: '{other}: say your guess now, then reveal.' },
   firstWins: { ar: 'إن أصاب الفريقان، النقاط لـ {team}.', en: 'If both got it, the points go to {team}.' },
+  stolen: { ar: 'سرقة!', en: 'Stolen!' },
+  skip: { ar: 'تخطَّ', en: 'Skip' },
   stealTag: { ar: 'سرقة', en: 'steal' },
   powerOne: { ar: 'وسيلة واحدة لكل سؤال، ويمكن تغييرها حتى كشف الإجابة.', en: 'One per question. You can change it until the answer is shown.' },
   powerLocked: { ar: 'تم تبديل السؤال، لا يمكن تغيير الوسيلة.', en: 'Question swapped, the power-up is locked in.' },
