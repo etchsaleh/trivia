@@ -1,9 +1,10 @@
 import type { GroupId, L, Pack } from '../types'
 import { TIERS } from '../types'
 import { emojiMovies, emojiProverbs } from './emoji'
-import { hitSongs, nameTheTune, screenThemes } from './music'
+import { hitSongs, screenThemes } from './music'
 import { blackWhiteFlags, countryShapes, dotOnTheMap, flagFragments, landmarks, minimalPosters, onTheMap } from './pictures'
-import { actIt, describeIt, drawIt } from './play'
+import { egyptGeneral, egyptMusic, egyptScreen } from './egypt'
+import { actIt, actMovies, actShows, describeIt, drawIt } from './play'
 import { closest, inOrder, theLink, whoAmI } from './puzzles'
 import { anime, animals, cars, food, football, general, geography, gulf, history, movies, science, space } from './trivia'
 
@@ -14,18 +15,22 @@ import { anime, animals, cars, food, football, general, geography, gulf, history
  */
 export const PACKS: Pack[] = [
   general,
+  actMovies,
+  egyptScreen,
   onTheMap,
   minimalPosters,
   landmarks,
   actIt,
   flagFragments,
   theLink,
+  egyptMusic,
+  actShows,
   football,
-  nameTheTune,
   drawIt,
   whoAmI,
   countryShapes,
   gulf,
+  egyptGeneral,
   dotOnTheMap,
   blackWhiteFlags,
   emojiMovies,
@@ -54,6 +59,7 @@ export const GROUPS: { id: GroupId; name: L; glyph: string }[] = [
   { id: 'screen', name: { ar: 'أفلام وأنمي', en: 'Screen' }, glyph: '🎬' },
   { id: 'sport', name: { ar: 'رياضة وسيارات', en: 'Sport & cars' }, glyph: '⚽' },
   { id: 'puzzles', name: { ar: 'ألغاز', en: 'Puzzles' }, glyph: '🧩' },
+  { id: 'egypt', name: { ar: 'مصر', en: 'Egypt' }, glyph: '🏺' },
   { id: 'gulf', name: { ar: 'الخليج والعرب', en: 'Gulf & Arab' }, glyph: '🐪' },
   { id: 'science', name: { ar: 'علوم وطبيعة', en: 'Science & nature' }, glyph: '🔬' },
 ]

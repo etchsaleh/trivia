@@ -26,20 +26,20 @@ export function EmojiView({ emoji }: { emoji: string }) {
 export function TuneView({ tuneId }: { tuneId: string }) {
   const { t } = useI18n()
   const tune = TUNES[tuneId]
-  const [playing, setPlaying] = useState<'snip' | 'full' | null>(null)
+  const [playing, setPlaying] = useState(false)
   const pb = useRef<TunePlayback | null>(null)
   const bars = useRef<HTMLDivElement>(null)
 
   const stop = () => {
     pb.current?.stop()
     pb.current = null
-    setPlaying(null)
+    setPlaying(false)
   }
 
-  const play = (mode: 'snip' | 'full') => {
+  const play = () => {
     stop()
-    pb.current = playTune(tune, mode === 'snip' ? 3 : Infinity, () => setPlaying(null))
-    if (pb.current) setPlaying(mode)
+    pb.current = playTune(tune, Infinity, () => setPlaying(false))
+    if (pb.current) setPlaying(true)
   }
 
   useEffect(() => () => pb.current?.stop(), [])
@@ -67,7 +67,7 @@ export function TuneView({ tuneId }: { tuneId: string }) {
   if (!tune) return null
   return (
     <div className={`tune ${playing ? 'is-playing' : ''}`}>
-      <button className="tune__disc" onClick={() => (playing ? stop() : play('snip'))} aria-label={playing ? t('stop') : t('playSnippet')}>
+      <button className="tune__disc" onClick={() => (playing ? stop() : play())} aria-label={playing ? t('stop') : t('playTune')}>
         <Icon name={playing ? 'pause' : 'play'} size={44} />
       </button>
       <div className="tune__bars" ref={bars} aria-hidden="true">
@@ -76,12 +76,9 @@ export function TuneView({ tuneId }: { tuneId: string }) {
         ))}
       </div>
       <div className="row tune__btns">
-        <button className="btn btn--ghost" onClick={() => play('snip')}>
-          {t('playSnippet')}
-        </button>
-        <button className="btn btn--ghost" onClick={() => play('full')}>
-          <Icon name="music" size={18} />
-          {t('playFull')}
+        <button className="btn btn--ghost" onClick={() => (playing ? stop() : play())}>
+          <Icon name={playing ? 'pause' : 'music'} size={18} />
+          {playing ? t('stop') : t('playTune')}
         </button>
       </div>
     </div>
