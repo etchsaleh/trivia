@@ -161,9 +161,11 @@ def strip_html(s):
 def main():
     force = '--force' in sys.argv
     os.makedirs(OUT, exist_ok=True)
-    wanted = {k: v for k, v in PHOTOS.items() if force or not os.path.exists(os.path.join(OUT, f'{k}.jpg'))}
     credits_path = os.path.join(OUT, 'credits.json')
     credits = json.load(open(credits_path)) if os.path.exists(credits_path) else {}
+    have = lambda k: os.path.exists(os.path.join(OUT, f'{k}.jpg'))
+    # Anything missing its photo or its credit line gets (re)looked up.
+    wanted = {k: v for k, v in PHOTOS.items() if force or not have(k) or k not in credits}
 
     # 1. Article -> lead image file name (50 titles per request).
     files = {}
@@ -211,22 +213,30 @@ def main():
         if not ii:
             print(f'no file info: {k} ({name})', file=sys.stderr)
             continue
-        url = (ii.get('thumburl') or ii['url']).replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/')
+        url = (ii.get('thumburl') or ii['url']).replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/').split('?')[0]
         if url.lower().endswith('.svg'):
             print(f'skip svg: {k}', file=sys.stderr)
             continue
-        img = Image.open(io.BytesIO(get(url, binary=True))).convert('RGB')
-        img.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
-        img.save(os.path.join(OUT, f'{k}.jpg'), 'JPEG', quality=QUALITY, optimize=True, progressive=True)
+        if force or not have(k):
+            try:
+                img = Image.open(io.BytesIO(get(url, binary=True))).convert('RGB')
+            except Exception as e:  # one bad file should not stop the rest
+                print(f'skip {k}: {e}', file=sys.stderr)
+                continue
+            img.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
+            img.save(os.path.join(OUT, f'{k}.jpg'), 'JPEG', quality=QUALITY, optimize=True, progressive=True)
+            print(f'saved {k} {img.size}')
+            time.sleep(1)
         meta = ii.get('extmetadata', {})
         credits[k] = {
             'file': ii.get('descriptionurl', ''),
             'author': strip_html(meta.get('Artist', {}).get('value', '')),
             'license': strip_html(meta.get('LicenseShortName', {}).get('value', '')),
         }
-        print(f'saved {k} {img.size}')
-        time.sleep(1)
+        write_credits(credits, credits_path)
 
+
+def write_credits(credits, credits_path):
     json.dump(credits, open(credits_path, 'w'), indent=1, ensure_ascii=False, sort_keys=True)
     with open(os.path.join(OUT, 'CREDITS.md'), 'w') as f:
         f.write('# Photo credits\n\nPhotos from Wikipedia / Wikimedia Commons, resized. Each keeps its original licence.\n\n| Photo | Author | Licence | Source |\n| --- | --- | --- | --- |\n')
