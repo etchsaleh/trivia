@@ -8,15 +8,28 @@ const synth = () => (typeof window !== 'undefined' && 'speechSynthesis' in windo
 
 export const canSpeak = () => !!synth()
 
-/** Voices for a language, best guesses first (online/natural voices tend to sound better). */
+/**
+ * Hand-picked voices per language, in order of preference. Only these are offered when the
+ * device has them (Samantha, Rishi and Daniel ship with Apple devices); other devices fall back
+ * to their best voices so the announcer still works there.
+ */
+const PICKED: Record<Lang, string[]> = {
+  en: ['Samantha', 'Daniel', 'Rishi'],
+  ar: [],
+}
+
+/** Voices for a language, the hand-picked ones only when present. */
 export function voicesFor(lang: Lang): SpeechSynthesisVoice[] {
   const s = synth()
   if (!s) return []
+  const all = s.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang))
+  const picked = PICKED[lang]
+    .map((name) => all.filter((v) => v.name.toLowerCase().startsWith(name.toLowerCase())))
+    // Prefer the Enhanced/Premium download of a voice when the device has it.
+    .flatMap((group) => group.sort((a, b) => Number(/enhanced|premium/i.test(b.name)) - Number(/enhanced|premium/i.test(a.name))).slice(0, 1))
+  if (picked.length) return picked
   const rank = (v: SpeechSynthesisVoice) => (/natural|neural|online|premium|enhanced/i.test(v.name) ? 0 : 1) + (v.localService ? 0.5 : 0)
-  return s
-    .getVoices()
-    .filter((v) => v.lang.toLowerCase().startsWith(lang))
-    .sort((a, b) => rank(a) - rank(b))
+  return all.sort((a, b) => rank(a) - rank(b))
 }
 
 /** Voices load late in some browsers: call back when the list changes. */
