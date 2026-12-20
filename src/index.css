@@ -1008,27 +1008,24 @@ ul {
   font-variant-numeric: tabular-nums;
 }
 
-/* The countdown track: the woven band, toned to whoever's time it is, in a rounded track. */
+/* The countdown: the home screen's woven band. Time left at full strength, time used faded. */
 .tbar {
-  --tc-a: var(--tc);
-  --tc-b: color-mix(in srgb, var(--tc) 30%, var(--paper));
-  --tc-g: color-mix(in srgb, var(--tc) 45%, var(--bg));
   position: relative;
-  height: 22px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tc) 12%, var(--bg));
-  box-shadow:
-    inset 0 2px 5px rgb(0 0 0 / 0.45),
-    0 0 0 1px color-mix(in srgb, var(--tc) 28%, transparent);
+  height: 28px;
+  border-radius: 4px;
   overflow: hidden;
+}
+
+.tbar__track {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
 }
 
 .tbar__fill {
   position: relative;
   height: 100%;
-  border-radius: 999px;
   overflow: hidden;
-  transition: width 0.1s linear;
 }
 
 /* The weave keeps the track's full width, so it doesn't slide as the fill shrinks. */
@@ -1039,20 +1036,6 @@ ul {
   height: 100%;
 }
 
-.tbar__weave .band {
-  height: 100%;
-}
-
-/* Gloss, like the logo: light on top, a touch of shade below. */
-.tbar__fill::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 50%, rgb(0 0 0 / 0.18));
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
-}
-
 .tbar.is-urgent {
   --tc: var(--danger);
   animation: tbar-pulse 1s ease-in-out infinite;
@@ -1060,10 +1043,7 @@ ul {
 
 @keyframes tbar-pulse {
   50% {
-    box-shadow:
-      inset 0 2px 5px rgb(0 0 0 / 0.45),
-      0 0 0 1px var(--danger),
-      0 0 18px color-mix(in srgb, var(--danger) 55%, transparent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--danger) 60%, transparent);
   }
 }
 
