@@ -121,8 +121,20 @@ export function Question({ state, dispatch }: Props) {
 
   const timerColor = mode === 'steal' ? 'var(--team-2)' : mode === 'call' ? 'var(--accent)' : 'var(--team-1)'
   const pillTeam = stage === 'steal' && twoTeams ? 1 - state.turn : state.turn
+  const art = q.art
+  const picturePrompt = !art
+    ? t('picturePrompt')
+    : 'map' in art
+      ? art.dot
+        ? t('dotPrompt')
+        : t('mapPrompt')
+      : 'landmark' in art
+        ? t('landmarkPrompt')
+        : q.mask && 'mono' in q.mask
+          ? t('monoPrompt')
+          : t('picturePrompt')
   const defaultPrompt =
-    q.kind === 'picture' ? t('picturePrompt') : q.kind === 'link' ? t('linkPrompt') : q.kind === 'clues' ? t('cluesPrompt') : q.kind === 'tune' ? t('tunePrompt') : ''
+    q.kind === 'picture' ? picturePrompt : q.kind === 'link' ? t('linkPrompt') : q.kind === 'clues' ? t('cluesPrompt') : q.kind === 'tune' ? t('tunePrompt') : ''
   const prompt = q.q ? pick(q.q) : defaultPrompt
   const bigQuestion = ['text', 'order', 'closest', 'video'].includes(q.kind)
 

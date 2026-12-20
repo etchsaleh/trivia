@@ -1,8 +1,8 @@
 import type { GroupId, L, Pack } from '../types'
 import { TIERS } from '../types'
 import { emojiMovies, emojiProverbs } from './emoji'
-import { classical, humIt, nameTheTune } from './music'
-import { countryShapes, flagFragments, minimalPosters } from './pictures'
+import { classical, nameTheTune } from './music'
+import { blackWhiteFlags, countryShapes, dotOnTheMap, flagFragments, landmarks, minimalPosters, onTheMap } from './pictures'
 import { actIt, describeIt, drawIt } from './play'
 import { closest, inOrder, theLink, whoAmI } from './puzzles'
 import { anime, animals, cars, food, football, general, geography, gulf, history, movies, science, space } from './trivia'
@@ -14,8 +14,10 @@ import { anime, animals, cars, food, football, general, geography, gulf, history
  */
 export const PACKS: Pack[] = [
   general,
-  actIt,
+  onTheMap,
   minimalPosters,
+  landmarks,
+  actIt,
   flagFragments,
   theLink,
   football,
@@ -24,8 +26,9 @@ export const PACKS: Pack[] = [
   whoAmI,
   countryShapes,
   gulf,
+  dotOnTheMap,
+  blackWhiteFlags,
   emojiMovies,
-  humIt,
   describeIt,
   geography,
   movies,

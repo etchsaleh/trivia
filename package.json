@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "build:single": "tsc -b && vite build --mode single",
-    "gen:shapes": "node scripts/gen-shapes.mjs"
+    "gen:shapes": "node scripts/gen-shapes.mjs",
+    "gen:maps": "node scripts/gen-maps.mjs"
   },
   "dependencies": {
     "@fontsource-variable/readex-pro": "^5.3.1",

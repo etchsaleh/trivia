@@ -42,26 +42,3 @@ export const classical = packQ(
     { points: 600, tune: 'mozart40', q: t('القطعة والملحّن', 'Piece and composer'), a: t('السيمفونية الأربعون – موتسارت', 'Symphony No. 40 – Mozart') },
   ],
 )
-
-export const humIt = packQ(
-  {
-    id: 'hum-it',
-    group: 'music',
-    kind: 'hum',
-    hue: 340,
-    glyph: '🎤',
-    name: t('دندنها', 'Hum it'),
-    blurb: t('واحد يدندن والباقي يخمّن', 'One hums, the team guesses'),
-  },
-  [
-    { points: 200, a: t('بيبي شارك', 'Baby Shark') },
-    { points: 200, a: t('واكا واكا – شاكيرا', 'Waka Waka – Shakira') },
-    { points: 200, a: t('We Will Rock You – كوين', 'We Will Rock You – Queen') },
-    { points: 400, a: t('تملي معاك – عمرو دياب', 'Tamally Maak – Amr Diab') },
-    { points: 400, a: t('Shape of You – إد شيران', 'Shape of You – Ed Sheeran') },
-    { points: 400, a: t('شارة «كابتن ماجد»', 'The Captain Majed theme song') },
-    { points: 600, a: t('أنت عمري – أم كلثوم', 'Enta Omri – Umm Kulthum') },
-    { points: 600, a: t('Bohemian Rhapsody – كوين', 'Bohemian Rhapsody – Queen') },
-    { points: 600, a: t('شارة «غرندايزر»', 'The Grendizer theme song') },
-  ],
-)

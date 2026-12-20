@@ -1,4 +1,6 @@
 import { FLAGS } from '../art/flags'
+import { LANDMARKS } from '../art/landmarks'
+import { MAPS } from '../art/maps'
 import { POSTERS } from '../art/posters'
 import { SHAPES } from '../art/shapes'
 import type { Art, Mask } from '../types'
@@ -7,6 +9,11 @@ import type { Art, Mask } from '../types'
 function aspect(art: Art): number {
   if ('flag' in art) return 4 / 3
   if ('poster' in art) return 2 / 3
+  if ('landmark' in art) return 4 / 3
+  if ('map' in art) {
+    const m = MAPS[art.map]
+    return m ? m.w / m.h : 1
+  }
   if ('shape' in art) {
     const s = SHAPES[art.shape]
     return s ? Math.max(0.5, Math.min(2, s.box[2] / s.box[3])) : 1
@@ -24,6 +31,15 @@ function ArtView({ art }: { art: Art }) {
       </svg>
     )
   }
+  if ('landmark' in art) {
+    const L = LANDMARKS[art.landmark]
+    return (
+      <svg className="art art--landmark" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+        {L && <L />}
+      </svg>
+    )
+  }
+  if ('map' in art) return <MapView art={art} />
   if ('shape' in art) {
     const s = SHAPES[art.shape]
     if (!s) return null
@@ -38,6 +54,31 @@ function ArtView({ art }: { art: Art }) {
   return <img className="art art--img" src={art.src} alt="" draggable={false} />
 }
 
+/** A regional map: every country drawn, one highlighted, or a pin at [lon, lat]. */
+function MapView({ art }: { art: { map: string; hi?: string; dot?: [number, number] } }) {
+  const m = MAPS[art.map]
+  if (!m) return null
+  let dot: [number, number] | null = null
+  if (art.dot) {
+    const [lon, lat] = art.dot.map((v) => (v * Math.PI) / 180)
+    dot = [m.tx + m.k * lon, m.ty - m.k * Math.log(Math.tan(Math.PI / 4 + lat / 2))]
+  }
+  return (
+    <svg className="art art--map" viewBox={`0 0 ${m.w} ${m.h}`}>
+      <rect width={m.w} height={m.h} className="map__sea" />
+      {Object.entries(m.countries).map(([name, d]) => (
+        <path key={name} d={d} className={name === art.hi ? 'map__land is-hi' : 'map__land'} />
+      ))}
+      {dot && (
+        <g className="map__dot" transform={`translate(${dot[0].toFixed(1)} ${dot[1].toFixed(1)})`}>
+          <circle r="22" className="map__pulse" />
+          <circle r="10" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
 /**
  * A picture with an optional mask. Before the answer only the masked part
  * shows; `revealed` animates to the whole picture.
@@ -50,7 +91,7 @@ export function Picture({ art, mask, revealed }: { art: Art; mask?: Mask; reveal
     inner = { transform: `scale(${100 / size}) translate(${-x}%, ${-y}%)` }
   }
   return (
-    <div className={`picture ${revealed ? 'is-revealed' : ''} ${'shape' in art ? 'picture--shape' : ''}`} style={{ aspectRatio: String(ratio), '--ar': ratio } as React.CSSProperties}>
+    <div className={`picture ${revealed ? 'is-revealed' : ''} ${'shape' in art ? 'picture--shape' : ''} ${mask && 'mono' in mask && !revealed ? 'is-mono' : ''}`} style={{ aspectRatio: String(ratio), '--ar': ratio } as React.CSSProperties}>
       <div className="picture__inner" style={inner}>
         <ArtView art={art} />
       </div>

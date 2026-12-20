@@ -5,7 +5,7 @@ A team trivia party game for one shared screen: a phone passed around, a tablet,
 ## How a game works
 
 1. Name 2–4 teams. Each team drafts **3 of 6 power-ups**: Call a friend, Two answers, The Pit (a correct answer takes the same points from a rival), Double, Shield (no steals) and Swap (replace the question).
-2. Teams take turns picking categories from a catalogue of 27, with search and group filters.
+2. Teams take turns picking categories from a catalogue of 30, with search and group filters.
 3. The board has six questions per category at 200, 400 and 600 points. One tile is secretly **golden** and worth double.
 4. A team opens a question; if they miss, the others can steal. The host shows the answer and taps who got it right.
 5. After the board there's a **final wager question**: each team bets points on one last answer.
@@ -15,14 +15,14 @@ A team trivia party game for one shared screen: a phone passed around, a tablet,
 | Kind | How it plays |
 | --- | --- |
 | `text` | Classic question and answer, no options to choose from |
-| `picture` | Guess what a picture shows. A mask hides most of it (one cropped window, or a few uncovered tiles) until the answer. Ships with flag fragments, country outlines and original minimalist film posters |
+| `picture` | Guess what a picture shows. A mask can hide most of it (one cropped window, a few uncovered tiles, or black and white) until the answer. Ships with: name the highlighted country on a map, name the city at the dot, landmark silhouettes, black & white flags, flag fragments, country outlines and minimalist film posters |
 | `link` | Four cards; name what connects them |
 | `clues` | Who am I? Three first-person clues, shown together |
 | `emoji` | Emoji rebus: guess the film or saying |
 | `tune` | A public-domain melody synthesized in the browser (no recordings, nothing to license) |
 | `order` | Put four items in the right order |
 | `closest` | Each team writes a number; nearest wins |
-| `hum` / `act` / `draw` / `describe` | The performer scans a QR code and the secret appears on their own phone (no account, no server: the word travels inside the link). No phone? Show it on the main screen with press-and-hold |
+| `act` / `draw` / `describe` | The performer scans a QR code and the secret appears on their own phone (no account, no server: the word travels inside the link). No phone? Show it on the main screen with press-and-hold |
 | `video` | Your own media file |
 
 Copyrighted song or video clips, real logos and real film posters are deliberately not shipped. For logo or poster rounds with real artwork, add `picture` questions with `art: { src: 'q/file.png' }` only for images you own or have licensed.
@@ -76,6 +76,9 @@ Each pack also needs `group` (catalogue filter) and `hue` (card colour). Then ad
 Picture art:
 - Flags: add the code to `src/art/flags.ts` (artwork from the MIT-licensed `flag-icons` package). Pick a crop window `[x, y, size]` in percent that is a fair puzzle, not a giveaway: no visible text.
 - Country outlines: add the country to `scripts/gen-shapes.mjs` and run `npm run gen:shapes` (Natural Earth, public domain).
+- Maps: `art: { map: 'africa', hi: 'Chad' }` highlights a country (Natural Earth name); `art: { map: 'mideast', dot: [lon, lat] }` drops a pin. Regions are in `scripts/gen-maps.mjs` (`npm run gen:maps`).
+- Landmarks: original silhouettes in `src/art/landmarks.tsx` (400×300).
+- Black and white: add `mask: { mono: true }` to any picture.
 - Posters: draw an original minimal SVG in `src/art/posters.tsx` (300×450).
 
 ## Rebranding

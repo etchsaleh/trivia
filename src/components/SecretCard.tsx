@@ -69,14 +69,14 @@ const CARD_TEXT = {
     show: 'اضغط لعرض الكلمة',
     banned: 'ممنوع تقول',
     close: 'لا تُري أحدًا هذه الشاشة. اضغط على الكلمة لإخفائها.',
-    prompt: { hum: 'دندن الأغنية بدون كلمات', act: 'مثّلها بدون كلام أو أصوات', draw: 'ارسمها بدون حروف أو أرقام', describe: 'صِفها بدون الكلمات الممنوعة' } as Partial<Record<Kind, string>>,
+    prompt: { act: 'مثّلها بدون كلام أو أصوات', draw: 'ارسمها بدون حروف أو أرقام', describe: 'صِفها بدون الكلمات الممنوعة' } as Partial<Record<Kind, string>>,
   },
   en: {
     title: 'Your secret word',
     show: 'Tap to show the word',
     banned: "Don't say",
     close: "Don't show this screen to anyone. Tap the word to hide it.",
-    prompt: { hum: 'Hum the song, no words', act: 'Act it out, no talking or sounds', draw: 'Draw it, no letters or numbers', describe: 'Describe it without the banned words' } as Partial<Record<Kind, string>>,
+    prompt: { act: 'Act it out, no talking or sounds', draw: 'Draw it, no letters or numbers', describe: 'Describe it without the banned words' } as Partial<Record<Kind, string>>,
   },
 }
 

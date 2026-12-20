@@ -3071,3 +3071,64 @@ ul {
     --h: 28vh;
   }
 }
+
+/* ============ Maps, landmarks, black-and-white ============ */
+.picture__inner {
+  transition:
+    transform 1s cubic-bezier(0.6, 0, 0.2, 1),
+    filter 1.2s ease;
+}
+
+.picture.is-mono .picture__inner {
+  filter: grayscale(1) contrast(1.15);
+}
+
+.map__sea {
+  fill: color-mix(in srgb, var(--team-2) 22%, var(--ink));
+}
+
+.map__land {
+  fill: color-mix(in srgb, var(--paper) 82%, var(--ink));
+  stroke: color-mix(in srgb, var(--ink) 70%, transparent);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.map__land.is-hi {
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  animation: map-hi 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes map-hi {
+  to {
+    filter: brightness(1.25);
+  }
+}
+
+.map__dot {
+  fill: var(--danger);
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.map__pulse {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-pulse 1.4s ease-out infinite;
+}
+
+@keyframes map-pulse {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}

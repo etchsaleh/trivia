@@ -14,5 +14,12 @@ import ki from 'flag-icons/flags/4x3/ki.svg?raw'
 import ec from 'flag-icons/flags/4x3/ec.svg?raw'
 import al from 'flag-icons/flags/4x3/al.svg?raw'
 import ke from 'flag-icons/flags/4x3/ke.svg?raw'
+import kr from 'flag-icons/flags/4x3/kr.svg?raw'
+import india from 'flag-icons/flags/4x3/in.svg?raw'
+import sa from 'flag-icons/flags/4x3/sa.svg?raw'
+import tr from 'flag-icons/flags/4x3/tr.svg?raw'
+import pt from 'flag-icons/flags/4x3/pt.svg?raw'
+import ug from 'flag-icons/flags/4x3/ug.svg?raw'
+import pg from 'flag-icons/flags/4x3/pg.svg?raw'
 
-export const FLAGS: Record<string, string> = { ca, lb, br, mx, om, iq, lk, eg, bt, mz, ki, ec, al, ke }
+export const FLAGS: Record<string, string> = { ca, lb, br, mx, om, iq, lk, eg, bt, mz, ki, ec, al, ke, kr, in: india, sa, tr, pt, ug, pg }

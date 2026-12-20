@@ -20,13 +20,13 @@ export const TIERS: Points[] = [200, 400, 600]
  * - clues: three first-person clues shown together; name the person
  * - order: put the items in the right order
  * - closest: estimate a number, nearest team wins
- * - hum / act / draw / describe: a performer gets the secret on their phone (QR code)
+ * - act / draw / describe: a performer gets the secret on their phone (QR code)
  *   and gets their team to guess it
  * - video: your own media file (licensed or original)
  */
-export type Kind = 'text' | 'picture' | 'emoji' | 'tune' | 'link' | 'clues' | 'order' | 'closest' | 'hum' | 'act' | 'draw' | 'describe' | 'video'
+export type Kind = 'text' | 'picture' | 'emoji' | 'tune' | 'link' | 'clues' | 'order' | 'closest' | 'act' | 'draw' | 'describe' | 'video'
 
-export const PERFORMER_KINDS: Kind[] = ['hum', 'act', 'draw', 'describe']
+export const PERFORMER_KINDS: Kind[] = ['act', 'draw', 'describe']
 export const isPerformer = (k: Kind) => PERFORMER_KINDS.includes(k)
 
 /** What a picture question shows. */
@@ -34,14 +34,17 @@ export type Art =
   | { flag: string } // ISO code, artwork in src/art/flags.ts
   | { poster: string } // id in src/art/posters.tsx
   | { shape: string } // id in src/art/shapes.ts (country outline)
+  | { map: string; hi?: string; dot?: [lon: number, lat: number] } // region in src/art/maps.ts; highlight a country (Natural Earth name) or drop a pin
+  | { landmark: string } // id in src/art/landmarks.tsx (original silhouette)
   | { src: string } // your own image file (e.g. in public/q/), licensed or original
 
 /**
  * Which part of a picture is visible before the answer.
  * - crop: a window [x, y, size] in percent of the image (square in image proportions)
  * - tiles: a grid [cols, rows]; `show` lists the visible tile numbers, row by row from 0
+ * - mono: black and white; the colour comes back with the answer
  */
-export type Mask = { crop: [number, number, number] } | { tiles: [number, number]; show: number[] }
+export type Mask = { crop: [number, number, number] } | { tiles: [number, number]; show: number[] } | { mono: true }
 
 export interface Question {
   id: string
