@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { hasClip, hush, sayHost, sayQuestion } from '../announcer'
 import { Band } from '../components/Band'
+import { TimerBar } from '../components/TimerBar'
 import { Confetti } from '../components/fx'
 import { Icon } from '../components/Icon'
 import { Picture } from '../components/Picture'
@@ -187,7 +188,7 @@ export function Question({ state, dispatch }: Props) {
     }
   }
 
-  const timerColor = mode === 'steal' ? 'var(--team-2)' : mode === 'call' ? 'var(--accent)' : 'var(--team-1)'
+  const timerColor = mode === 'call' ? 'var(--accent)' : teamColor(thief ?? state.turn)
   const pillTeam = thief ?? state.turn
   const art = q.art
   const picturePrompt = !art
@@ -351,7 +352,7 @@ export function Question({ state, dispatch }: Props) {
                   {timeUp ? t('timeUp') : num(secsLeft)}
                 </span>
               </div>
-              <Band height={28} a={timerColor} progress={timer.remaining / timer.total} />
+              <TimerBar progress={timer.remaining / timer.total} color={timerColor} urgent={urgent || timeUp} />
               <div className="timer__ctrl">
                 <button className="iconbtn" onClick={timer.toggle} aria-label={timer.running ? t('pause') : t('play')} disabled={timeUp}>
                   <Icon name={timer.running ? 'pause' : 'play'} size={18} />

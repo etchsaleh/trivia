@@ -10,8 +10,6 @@ interface Props {
   ground?: string
   /** Band height in px; the pattern scales with it. */
   height?: number
-  /** 0..1: how much of the band is still showing (used by timers). */
-  progress?: number
   className?: string
 }
 
@@ -46,14 +44,9 @@ const PATTERNS: Record<typeof BRAND.pattern, (a: string, b: string, ground: stri
 }
 
 /** The brand's decorative band (see BRAND.pattern). Drawn as an SVG pattern so it stays crisp. */
-export function Band({ a = 'var(--team-1)', b = 'var(--ink)', ground = 'var(--paper)', height = 20, progress, className = '' }: Props) {
+export function Band({ a = 'var(--team-1)', b = 'var(--ink)', ground = 'var(--paper)', height = 20, className = '' }: Props) {
   const id = useId().replace(/:/g, '')
   const s = height / 20
-  // A timer band shrinks by drawing less of the pattern (an attribute change, which every browser
-  // repaints; iOS Safari doesn't repaint a CSS clip-path driven by a custom property). It empties
-  // toward the start of the reading direction.
-  const pct = progress === undefined ? 100 : Math.max(0, Math.min(1, progress)) * 100
-  const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
   return (
     <svg className={`band ${className}`} width="100%" height={height} aria-hidden="true">
       <defs>
@@ -61,7 +54,7 @@ export function Band({ a = 'var(--team-1)', b = 'var(--ink)', ground = 'var(--pa
           <g transform={`scale(${s})`}>{PATTERNS[BRAND.pattern](a, b, ground)}</g>
         </pattern>
       </defs>
-      <rect x={rtl ? `${100 - pct}%` : 0} width={`${pct}%`} height="100%" fill={`url(#${id})`} />
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
     </svg>
   )
 }

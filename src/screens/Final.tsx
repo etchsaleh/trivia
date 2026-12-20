@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { hush, sayHost, sayQuestion } from '../announcer'
 import { Icon } from '../components/Icon'
 import { Band } from '../components/Band'
+import { TimerBar } from '../components/TimerBar'
 import { Scoreboard } from '../components/Scoreboard'
 import { teamStyle } from '../components/teamColors'
 import { useCountdown } from '../components/useCountdown'
@@ -62,13 +63,25 @@ export function Final({ state, dispatch }: Props) {
                   <span className="bet__name">{team.name}</span>
                   <div className="bet__ctrl">
                     {[...STEPS].reverse().map((s) => (
-                      <button key={-s} className="iconbtn" onClick={() => dispatch({ type: 'finalBet', team: i, bet: bet - s })} disabled={bet <= 0} aria-label={`−${s}`}>
+                      <button
+                        key={-s}
+                        className="iconbtn"
+                        onClick={() => dispatch({ type: 'finalBet', team: i, bet: bet - s })}
+                        disabled={bet <= 0}
+                        aria-label={`−${s}`}
+                      >
                         −{num(s)}
                       </button>
                     ))}
                     <output className="bet__val">{num(bet)}</output>
                     {STEPS.map((s) => (
-                      <button key={s} className="iconbtn" onClick={() => dispatch({ type: 'finalBet', team: i, bet: bet + s })} disabled={bet >= max} aria-label={`+${s}`}>
+                      <button
+                        key={s}
+                        className="iconbtn"
+                        onClick={() => dispatch({ type: 'finalBet', team: i, bet: bet + s })}
+                        disabled={bet >= max}
+                        aria-label={`+${s}`}
+                      >
                         +{num(s)}
                       </button>
                     ))}
@@ -100,7 +113,7 @@ export function Final({ state, dispatch }: Props) {
                 <span className="timer__label">{t('finalWrite')}</span>
                 <span className="timer__num">{num(Math.ceil(timer.remaining / 1000))}</span>
               </div>
-              <Band height={28} a="var(--accent)" progress={timer.remaining / timer.total} />
+              <TimerBar progress={timer.remaining / timer.total} color="var(--accent)" urgent={timer.remaining < 10000} />
             </div>
           )}
           {f.stage === 'answer' && (
@@ -118,11 +131,19 @@ export function Final({ state, dispatch }: Props) {
                       {team.name} <small>({num(f.bets[i])})</small>
                     </span>
                     <div className="row">
-                      <button className={`btn mark ${f.results[i] === true ? 'is-right' : ''}`} aria-pressed={f.results[i] === true} onClick={() => dispatch({ type: 'finalMark', team: i, right: true })}>
+                      <button
+                        className={`btn mark ${f.results[i] === true ? 'is-right' : ''}`}
+                        aria-pressed={f.results[i] === true}
+                        onClick={() => dispatch({ type: 'finalMark', team: i, right: true })}
+                      >
                         <Icon name="check" size={18} />
                         {t('right')}
                       </button>
-                      <button className={`btn mark ${f.results[i] === false ? 'is-wrong' : ''}`} aria-pressed={f.results[i] === false} onClick={() => dispatch({ type: 'finalMark', team: i, right: false })}>
+                      <button
+                        className={`btn mark ${f.results[i] === false ? 'is-wrong' : ''}`}
+                        aria-pressed={f.results[i] === false}
+                        onClick={() => dispatch({ type: 'finalMark', team: i, right: false })}
+                      >
                         <Icon name="close" size={18} />
                         {t('wrong')}
                       </button>
