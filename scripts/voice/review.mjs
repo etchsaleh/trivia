@@ -13,8 +13,15 @@ const region = process.env.AZURE_SPEECH_REGION || 'northeurope'
 if (!key) throw new Error('Set AZURE_SPEECH_KEY')
 
 mkdirSync('voice-samples', { recursive: true })
-for (const d of Object.keys(DIALECTS)) {
+// Optional accent overrides to compare, e.g. --jo=ar-JO,ar-LB,ar-SY
+const overrides = Object.fromEntries(
+  process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')).map(([d, l]) => [d, l.split(',')]),
+)
+const jobs = Object.keys(DIALECTS).flatMap((d) => (overrides[d] ?? [DIALECTS[d].lang]).map((lang) => ({ d, lang })))
+for (const { d, lang } of jobs) {
+  DIALECTS[d].lang = lang
   const ssml = toSsml(d, Object.values(LINES).map((l) => l[d]), 1100)
+  const name = overrides[d] ? `review-${d}-${lang}` : `review-${d}`
   const res = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: 'POST',
     headers: {
@@ -29,6 +36,6 @@ for (const d of Object.keys(DIALECTS)) {
     console.error(`${d}: HTTP ${res.status} ${await res.text()}`)
     continue
   }
-  writeFileSync(`voice-samples/review-${d}.mp3`, Buffer.from(await res.arrayBuffer()))
-  console.log(`saved voice-samples/review-${d}.mp3`)
+  writeFileSync(`voice-samples/${name}.mp3`, Buffer.from(await res.arrayBuffer()))
+  console.log(`saved voice-samples/${name}.mp3`)
 }
