@@ -21,6 +21,8 @@ interface Props {
 let introShown = false
 /** When "يلا نلعب" is sung in the jingle (seconds from its start): the tagline lands on each word. */
 const SUNG_AT = [3.95, 4.35]
+/** Pop at `at`, then bob once it has landed (the second word a beat behind the first). */
+const delays = (at: number, i: number) => `${at}s, ${at + 0.75 + i * 0.4}s`
 
 export function Home({ canResume, onNew, onResume, settings, onSettings }: Props) {
   const { t, rules, lang, setLang } = useI18n()
@@ -93,7 +95,7 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
         </h1>
         <p className="home__tagline" lang="ar" dir="rtl">
           {['يلا', 'نلعب'].map((w, i) => (
-            <span key={w} style={{ animationDelay: `${sung ? SUNG_AT[i] : 1 + i * 0.3}s` }}>
+            <span key={w} style={{ animationDelay: delays(sung ? SUNG_AT[i] : 1 + i * 0.3, i) }}>
               {w}
             </span>
           ))}
