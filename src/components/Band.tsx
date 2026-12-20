@@ -49,16 +49,19 @@ const PATTERNS: Record<typeof BRAND.pattern, (a: string, b: string, ground: stri
 export function Band({ a = 'var(--team-1)', b = 'var(--ink)', ground = 'var(--paper)', height = 20, progress, className = '' }: Props) {
   const id = useId().replace(/:/g, '')
   const s = height / 20
-  const style =
-    progress === undefined ? undefined : ({ ['--p' as string]: `${Math.max(0, Math.min(1, progress)) * 100}%` } as React.CSSProperties)
+  // A timer band shrinks by drawing less of the pattern (an attribute change, which every browser
+  // repaints; iOS Safari doesn't repaint a CSS clip-path driven by a custom property). It empties
+  // toward the start of the reading direction.
+  const pct = progress === undefined ? 100 : Math.max(0, Math.min(1, progress)) * 100
+  const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
   return (
-    <svg className={`band ${progress !== undefined ? 'band--progress' : ''} ${className}`} width="100%" height={height} aria-hidden="true" style={style}>
+    <svg className={`band ${className}`} width="100%" height={height} aria-hidden="true">
       <defs>
         <pattern id={id} width={20 * s} height={20 * s} patternUnits="userSpaceOnUse">
           <g transform={`scale(${s})`}>{PATTERNS[BRAND.pattern](a, b, ground)}</g>
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill={`url(#${id})`} />
+      <rect x={rtl ? `${100 - pct}%` : 0} width={`${pct}%`} height="100%" fill={`url(#${id})`} />
     </svg>
   )
 }
