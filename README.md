@@ -81,6 +81,10 @@ Picture art:
 - Black and white: add `mask: { mono: true }` to any picture.
 - Posters: draw an original minimal SVG in `src/art/posters.tsx` (300×450).
 
+### Announcer clips
+
+The English announcer plays pre-recorded clips (Azure neural voice, Brian HD). Each clip is kept in `voice-src/en/`; the game is served one packed file per question pack in `public/voice/en/`. After adding or editing English questions, run `npm run gen:announcer` with `AZURE_SPEECH_KEY` (and optionally `AZURE_SPEECH_REGION`, default `northeurope`) set. Only new or changed clips are recorded; a question whose text changed stays silent until it is re-recorded. Performer rounds (act, draw, describe) are not read aloud.
+
 ## Rebranding
 
 The name, colours, fonts and decorative pattern live in one file: `src/brand/brand.ts`.

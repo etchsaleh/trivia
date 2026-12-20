@@ -1,4 +1,5 @@
 import { parseLine, type Tune } from './tunes'
+import introUrl from './assets/audio/intro.mp3'
 
 /** Tiny synthesized sound effects and the tune player: no audio files to load. */
 let ctx: AudioContext | null = null
@@ -195,4 +196,70 @@ export function playTune(tune: Tune, limit = Infinity, onEnd?: () => void): Tune
       })
     },
   }
+}
+
+let introBuf: Promise<AudioBuffer | null> | null = null
+let intro: AudioBufferSourceNode | null = null
+
+/** Decode the jingle once. A data: URL (single-file build) is decoded in place, since a page's
+ *  content policy may block loading media or fetching from data: URLs. */
+export function loadIntro() {
+  const a = audio()
+  if (!a) return Promise.resolve(null)
+  introBuf ??= (async () => {
+    try {
+      let bytes: ArrayBuffer
+      if (introUrl.startsWith('data:')) {
+        const bin = atob(introUrl.slice(introUrl.indexOf(',') + 1))
+        const arr = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i)
+        bytes = arr.buffer
+      } else bytes = await (await fetch(introUrl)).arrayBuffer()
+      return await a.decodeAudioData(bytes)
+    } catch {
+      introBuf = null
+      return null
+    }
+  })()
+  return introBuf
+}
+
+/** Whether sound can start without a tap (the browser's autoplay policy allows it). */
+export async function canAutoplay() {
+  const a = audio()
+  if (!a) return false
+  if (a.state !== 'running') await Promise.race([a.resume().catch(() => {}), new Promise((r) => setTimeout(r, 250))])
+  return a.state === 'running'
+}
+
+/** The recorded "Yalla nil'ab" jingle, played as the logo animates in. Resolves once it starts
+ *  (or false when sound is off or it cannot play), so the caller can start the animation with it. */
+export async function playIntro() {
+  if (!enabled) return false
+  stopIntro()
+  const a = audio()
+  if (!a) return false
+  const asked = performance.now()
+  const buf = await loadIntro()
+  if (!buf || !enabled || performance.now() - asked > 2500) return false
+  const src = a.createBufferSource()
+  const g = a.createGain()
+  g.gain.value = 0.9
+  src.buffer = buf
+  src.connect(g).connect(a.destination)
+  src.start()
+  intro = src
+  src.onended = () => {
+    if (intro === src) intro = null
+  }
+  return true
+}
+
+export function stopIntro() {
+  try {
+    intro?.stop()
+  } catch {
+    /* already stopped */
+  }
+  intro = null
 }

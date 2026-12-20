@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { sayHost } from '../announcer'
 import { BRAND } from '../brand/brand'
 import { Logo } from '../brand/Logo'
 import { Icon } from '../components/Icon'
@@ -64,6 +65,7 @@ export function Results({ state, onAgain, onHome }: Props) {
   const [burst, setBurst] = useState(0)
   useEffect(() => {
     void warmDownloads()
+    if (state.settings.announcer && lang === 'en') setTimeout(() => void sayHost('winner', lang), 900)
     sfx.win()
     const id = setTimeout(() => setBurst(Date.now()), 250)
     return () => clearTimeout(id)

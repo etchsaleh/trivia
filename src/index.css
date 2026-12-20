@@ -346,11 +346,40 @@ ul {
 }
 
 .home__tagline {
-  margin-top: 1.25rem;
-  text-align: center;
-  font-size: var(--fs-2);
-  color: var(--text-dim);
-  text-wrap: balance;
+  display: flex;
+  justify-content: center;
+  gap: 0.35em;
+  margin: -0.75rem 0 1rem;
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 6vw, 3.6rem);
+  line-height: 1.3;
+  color: var(--accent);
+  text-shadow: 0 0.08em 0 color-mix(in srgb, var(--accent) 35%, #000);
+}
+
+/* Each word pops up as it is sung. */
+.home__tagline span {
+  display: inline-block;
+  animation: tag-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes tag-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) scale(0.6) rotate(-6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__tagline span {
+    animation-name: tag-fade;
+  }
+}
+
+@keyframes tag-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .home__actions {
@@ -1256,6 +1285,7 @@ ul {
 
 .switch {
   appearance: none;
+  flex-shrink: 0;
   position: relative;
   width: 52px;
   height: 32px;
@@ -1430,6 +1460,58 @@ ul {
   100% {
     opacity: 0;
     transform: translateY(-1.4em) scale(1);
+  }
+}
+
+/* ---------- Opening splash: a tap starts the jingle and the logo together ---------- */
+.home--splash {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+
+.splash {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 2rem 3rem;
+  background: none;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+  animation: rise 0.5s ease-out both;
+}
+
+.splash__play {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: splash-pulse 1.8s ease-out infinite;
+}
+
+.splash:focus-visible {
+  outline: none;
+}
+
+.splash:focus-visible .splash__play {
+  outline: 3px solid var(--text);
+  outline-offset: 6px;
+}
+
+.splash__label {
+  font-family: var(--display);
+  font-size: var(--fs-3);
+  letter-spacing: 0.02em;
+}
+
+@keyframes splash-pulse {
+  to {
+    box-shadow: 0 0 0 2.2rem transparent;
   }
 }
 

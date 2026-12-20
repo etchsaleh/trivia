@@ -9,6 +9,7 @@ import { Pick } from './screens/Pick'
 import { Results } from './screens/Results'
 import { Setup } from './screens/Setup'
 import { Store } from './screens/Store'
+import { sayHost } from './announcer'
 import { setSoundEnabled } from './sound'
 import { useWallet } from './store/wallet'
 
@@ -35,7 +36,7 @@ function useWakeLock(on: boolean) {
 export default function App() {
   const { state, dispatch, undo, canUndo } = useGame()
   const wallet = useWallet()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [view, setView] = useState<View>('home')
   const [store, setStore] = useState(false)
 
@@ -61,6 +62,7 @@ export default function App() {
       return
     }
     dispatch({ type: 'buildBoard' })
+    if (state.settings.announcer && lang === 'en') void sayHost('welcome', lang)
   }
 
   let screen
