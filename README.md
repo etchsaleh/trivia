@@ -93,7 +93,7 @@ The name, colours, fonts and decorative pattern live in one file: `src/brand/bra
 
 The icon, theme colour and manifest are generated from the same file at build time.
 
-The logo (`src/brand/Logo.tsx`) draws the Arabic name with a crescent moon rising behind it; if the name ends in ة, its two dots become stars. After changing the name, run `npm run gen:logo` to regenerate the letter outlines (`src/brand/logo.ts`, shaped with HarfBuzz in Lalezar, SIL Open Font License).
+The logo (`src/brand/Logo.tsx`) draws the Arabic name in Ruqaa calligraphy (Aref Ruqaa), written in from right to left, with the dots of ة in gold and a slim crescent above; the Latin name sits below between gold hairlines. The logo fonts are set in `logoFonts` in `brand.ts`. After changing the name or those fonts, run `npm run gen:logo` to regenerate the letter outlines (`src/brand/logo.ts`, shaped with HarfBuzz; fonts under the SIL Open Font License).
 
 ## Structure
 

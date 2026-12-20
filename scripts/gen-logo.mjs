@@ -1,31 +1,34 @@
 // Generates src/brand/logo.ts: the wordmark as vector outlines, so it looks
 // identical everywhere and needs no font loaded.
-// Run after changing the name in src/brand/brand.ts: npm run gen:logo
+// Run after changing the name or logo fonts in src/brand/brand.ts: npm run gen:logo
 //
-// The Arabic name is shaped with HarfBuzz (correct joining) in Lalezar (SIL OFL).
-// If it ends in ة, the final letter is drawn dotless (ه) and the logo puts two
-// stars where the dots go.
+// Text is shaped with HarfBuzz (correct Arabic joining). If the Arabic name
+// ends in ة, its two dots are kept apart so the logo can colour them.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import * as hb from 'harfbuzzjs'
 import { BRAND } from '../src/brand/brand.ts'
 
-const FONT_URL = 'https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf'
 const cache = new URL('./.cache/', import.meta.url)
-const fontFile = new URL('Lalezar-Regular.ttf', cache)
-if (!existsSync(fontFile)) {
-  mkdirSync(cache, { recursive: true })
-  const res = await fetch(FONT_URL)
-  if (!res.ok) throw new Error(`Font download failed: ${res.status}`)
-  writeFileSync(fontFile, Buffer.from(await res.arrayBuffer()))
+
+async function loadFont({ file, wght }) {
+  const local = new URL(file.replace(/[^\w.-]+/g, '_'), cache)
+  if (!existsSync(local)) {
+    mkdirSync(cache, { recursive: true })
+    const url = `https://raw.githubusercontent.com/google/fonts/main/${file.replace('[', '%5B').replace(']', '%5D')}`
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`Font download failed (${res.status}): ${url}`)
+    writeFileSync(local, Buffer.from(await res.arrayBuffer()))
+  }
+  const bytes = readFileSync(local)
+  const font = new hb.Font(new hb.Face(new hb.Blob(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))))
+  if (wght) font.setVariations([hb.Variation.fromString(`wght=${wght}`)])
+  return font
 }
-const bytes = readFileSync(fontFile)
-const face = new hb.Face(new hb.Blob(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)))
-const font = new hb.Font(face)
 
 const round = (n) => Math.round(n * 10) / 10
 
-/** Shape text; return glyphs in visual order with y flipped (y down, baseline 0). */
-function shape(text) {
+/** Shape text; glyphs in visual order, y flipped (y down, baseline 0). */
+function shape(font, text) {
   const buf = new hb.Buffer()
   buf.addText(text)
   buf.guessSegmentProperties()
@@ -33,68 +36,99 @@ function shape(text) {
   const infos = buf.getGlyphInfos()
   const pos = buf.getGlyphPositions()
   let x = 0
-  const glyphs = infos.map((g, i) => {
+  return infos.map((g, i) => {
     const ox = x + pos[i].xOffset
     const oy = -pos[i].yOffset
-    const raw = font.glyphToPath(g.codepoint)
     const xs = []
     const ys = []
-    const d = raw.replace(/([MLQCZ])([^MLQCZ]*)/g, (_, cmd, args) => {
+    const d = font.glyphToPath(g.codepoint).replace(/([MLQCZ])([^MLQCZ]*)/g, (_, cmd, args) => {
       const nums = args.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
-      const out = nums.map((n, k) => {
-        if (k % 2 === 0) {
-          xs.push(n + ox)
-          return round(n + ox)
-        }
-        ys.push(-n + oy)
-        return round(-n + oy)
-      })
-      return cmd + out.join(' ')
+      return (
+        cmd +
+        nums
+          .map((n, k) => {
+            if (k % 2 === 0) {
+              xs.push(n + ox)
+              return round(n + ox)
+            }
+            ys.push(-n + oy)
+            return round(-n + oy)
+          })
+          .join(' ')
+      )
     })
     x += pos[i].xAdvance
-    return { d, cluster: g.cluster, adv: pos[i].xAdvance, box: xs.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : null }
+    return { gid: g.codepoint, cluster: g.cluster, d, box: xs.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : null }
   })
-  buf.destroy?.()
-  return { glyphs, width: x }
 }
 
-function bounds(glyphs) {
-  const bs = glyphs.map((g) => g.box).filter(Boolean)
-  return [Math.min(...bs.map((b) => b[0])), Math.min(...bs.map((b) => b[1])), Math.max(...bs.map((b) => b[2])), Math.max(...bs.map((b) => b[3]))]
+const boundsOf = (boxes) => {
+  const bs = boxes.filter(Boolean)
+  return [Math.min(...bs.map((b) => b[0])), Math.min(...bs.map((b) => b[1])), Math.max(...bs.map((b) => b[2])), Math.max(...bs.map((b) => b[3]))].map(round)
 }
 
-// Arabic: one connected word.
+// ---- Arabic ----
+const arFont = await loadFont(BRAND.logoFonts.arabic)
 const ar = BRAND.name.ar
-const stars = ar.endsWith('ة')
-const arText = stars ? ar.slice(0, -1) + 'ه' : ar
-const A = shape(arText)
-const arBox = bounds(A.glyphs)
-let starAt = null
-if (stars) {
-  // The final letter is the last character, i.e. the highest cluster.
-  const last = A.glyphs.reduce((a, b) => (b.cluster > a.cluster ? b : a))
-  const [x0, y0, x1] = last.box
-  starAt = { x: round((x0 + x1) / 2), top: round(y0), w: round(x1 - x0) }
+const full = shape(arFont, ar)
+let body = full
+let dots = []
+if (ar.endsWith('ة')) {
+  // Fonts draw the dots either as a separate mark glyph or inside the letter.
+  const dotless = shape(arFont, ar.slice(0, -1) + 'ه')
+  const pool = dotless.map((g) => g.gid)
+  const extra = full.filter((g) => {
+    const i = pool.indexOf(g.gid)
+    if (i === -1) return true
+    pool.splice(i, 1)
+    return false
+  })
+  if (extra.length && extra.every((g) => g.cluster === ar.length - 1) && full.length > dotless.length) {
+    dots = extra
+    body = full.filter((g) => !extra.includes(g))
+  } else {
+    // Same glyph count: split the final letter's contours; the dots sit on top.
+    const last = full.reduce((a, b) => (b.cluster > a.cluster ? b : a))
+    const parts = (last.d.match(/M[^M]*/g) ?? []).map((p) => {
+      const n = p.match(/-?\d+(\.\d+)?/g).map(Number)
+      const ys = n.filter((_, i) => i % 2)
+      return { p, top: Math.min(...ys), bottom: Math.max(...ys) }
+    })
+    const lowest = Math.max(...parts.map((q) => q.bottom))
+    const highestBody = Math.min(...parts.filter((q) => q.bottom === lowest).map((q) => q.top))
+    const dotParts = parts.filter((q) => q.bottom < highestBody)
+    if (dotParts.length) {
+      dots = [{ d: dotParts.map((q) => q.p).join(''), box: null }]
+      body = full.map((g) => (g === last ? { ...g, d: parts.filter((q) => !dotParts.includes(q)).map((q) => q.p).join('') } : g))
+    }
+  }
 }
 
-// Latin: separate glyphs, so the logo can space them out.
-const E = shape(BRAND.name.en.toUpperCase())
-const enBox = bounds(E.glyphs)
+// ---- Latin: separate glyphs, so the logo can space them out ----
+const enFont = await loadFont(BRAND.logoFonts.latin)
+const en = shape(enFont, BRAND.name.en.toUpperCase())
 
 const data = {
-  ar: { d: A.glyphs.map((g) => g.d).join(''), box: arBox.map(round), stars: starAt },
-  en: { glyphs: E.glyphs.map((g) => ({ d: g.d, x0: round(g.box?.[0] ?? 0), x1: round(g.box?.[2] ?? 0) })), box: enBox.map(round) },
+  ar: {
+    d: body.map((g) => g.d).join(''),
+    dots: dots.map((g) => g.d).join(''),
+    box: boundsOf(full.map((g) => g.box)),
+  },
+  en: {
+    glyphs: en.map((g) => ({ d: g.d, x0: round(g.box?.[0] ?? 0), x1: round(g.box?.[2] ?? 0) })),
+    box: boundsOf(en.map((g) => g.box)),
+  },
 }
 
 writeFileSync(
   new URL('../src/brand/logo.ts', import.meta.url),
-  `// Generated by scripts/gen-logo.mjs from the name in brand.ts (Lalezar, SIL Open Font License). Do not edit by hand.
-// Units: font units (1000 per em), y down, baseline at 0.
+  `// Generated by scripts/gen-logo.mjs from brand.ts (fonts under the SIL Open Font License). Do not edit by hand.
+// Units: font units, y down, baseline at 0.
 export interface LogoData {
-  ar: { d: string; box: [number, number, number, number]; stars: { x: number; top: number; w: number } | null }
+  ar: { d: string; dots: string; box: [number, number, number, number] }
   en: { glyphs: { d: string; x0: number; x1: number }[]; box: [number, number, number, number] }
 }
 export const LOGO: LogoData = ${JSON.stringify(data)}
 `,
 )
-console.log('logo:', BRAND.name.ar, BRAND.name.en, 'ar box', data.ar.box, 'stars', starAt, 'bytes', JSON.stringify(data).length)
+console.log('logo:', ar, BRAND.name.en, 'box', data.ar.box, 'dots', dots.length ? 'yes' : 'no', 'en box', data.en.box)

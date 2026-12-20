@@ -51,6 +51,14 @@ export interface Brand {
   }
   /** Decorative band drawn across headers and the timer. */
   pattern: 'sadu' | 'stripes' | 'dots'
+  /**
+   * Fonts the logo is drawn from (paths in the google/fonts GitHub repo, all
+   * SIL Open Font License). Run `npm run gen:logo` after changing these or the name.
+   */
+  logoFonts: {
+    arabic: { file: string; wght?: number }
+    latin: { file: string; wght?: number }
+  }
 }
 
 export const BRAND: Brand = {
@@ -79,6 +87,10 @@ export const BRAND: Brand = {
     text: "'Readex Pro Variable', system-ui, -apple-system, 'Segoe UI', sans-serif",
   },
   pattern: 'sadu',
+  logoFonts: {
+    arabic: { file: 'ofl/arefruqaa/ArefRuqaa-Bold.ttf' },
+    latin: { file: 'ofl/readexpro/ReadexPro[HEXP,wght].ttf', wght: 500 },
+  },
 }
 
 /** CSS custom properties for the theme. Applied at startup and baked into index.html. */

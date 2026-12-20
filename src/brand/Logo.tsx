@@ -1,87 +1,81 @@
+import { useId } from 'react'
 import { BRAND } from './brand'
 import { LOGO } from './logo'
 
 /**
- * The wordmark: the Arabic name as the hero, a crescent moon rising behind
- * it, the two dots of ة drawn as stars, and the Latin name spaced out below
- * between two woven diamonds. Outlines come from scripts/gen-logo.mjs.
+ * The wordmark. The Arabic name in Ruqaa calligraphy is written in from right
+ * to left like a pen stroke; the dots of ة land last, in gold; a slim crescent
+ * hangs in the open sky above the sweep. The Latin name sits below, spaced,
+ * between two gold hairlines. All on one centre line.
+ * Outlines come from scripts/gen-logo.mjs.
  */
 
-const STAR = 'M0-1L.24-.32 1 0 .24.32 0 1-.24.32-1 0-.24-.32Z'
-const TRACK = 300 // extra space between Latin letters, in font units
-const EN_SCALE = 0.36
+const TRACK = 0.42 // extra space between Latin letters, in em
+const LATIN_CAP = 0.15 // Latin cap height as a share of the Arabic height
 
 export function Logo({ className = '', latin = true }: { className?: string; latin?: boolean }) {
+  const uid = 'logo' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const [ax0, ay0, ax1, ay1] = LOGO.ar.box
   const arW = ax1 - ax0
+  const arH = ay1 - ay0
   const cx = (ax0 + ax1) / 2
 
-  // Moon behind the start of the word (the right side: Arabic reads right to left).
-  const moon = { x: ax1 - arW * 0.16, y: ay0 - 120, r: 150 }
-  const top = Math.min(ay0, moon.y - moon.r) - 40
+  // Crescent in the empty space above the middle of the word.
+  const moon = { x: ax0 + arW * 0.36, y: ay0 + arH * 0.12, r: arH * 0.15 }
+  const star = { x: ax0 + arW * 0.6, y: ay0 + arH * 0.02, r: arH * 0.035 }
 
-  // Latin line.
-  const g = LOGO.en.glyphs
+  // Latin line, centred on the same axis as the Arabic.
+  const [, ey0] = LOGO.en.box
+  const scale = (arH * LATIN_CAP) / -ey0
+  const em = 1000
   let x = 0
-  const placed = g.map((gl) => {
-    const at = x - gl.x0
-    x += gl.x1 - gl.x0 + TRACK
-    return { d: gl.d, at }
+  const placed = LOGO.en.glyphs.map((g) => {
+    const at = x - g.x0
+    x += g.x1 - g.x0 + TRACK * em
+    return { d: g.d, at }
   })
-  const enW = (x - TRACK) * EN_SCALE
-  const capH = -LOGO.en.box[1] * EN_SCALE
-  const enBase = ay1 + 90 + capH
-  const bottom = latin ? enBase + 40 : ay1 + 40
-  const left = Math.min(ax0, cx - enW / 2) - 60
-  const right = ax1 + 60
+  const enW = (x - TRACK * em) * scale
+  const capH = -ey0 * scale
+  const enBase = ay1 + arH * 0.2 + capH
+  const rule = { len: arW * 0.16, gap: arW * 0.06 }
 
-  const s = LOGO.ar.stars
-  const stars = s
-    ? [
-        { x: s.x - s.w * 0.12, y: s.top - 70, r: 64, delay: 1.1 },
-        { x: s.x + s.w * 0.26, y: s.top - 78, r: 58, delay: 1.3 },
-      ]
-    : []
+  const half = Math.max(cx - ax0, ax1 - cx, latin ? enW / 2 + rule.gap + rule.len : 0) + arH * 0.06
+  const top = Math.min(ay0, moon.y - moon.r) - arH * 0.06
+  const bottom = (latin ? enBase : ay1) + arH * 0.06
 
   return (
-    <svg className={`logo ${className}`} viewBox={`${left} ${top} ${right - left} ${bottom - top}`} role="img" aria-label={`${BRAND.name.en} · ${BRAND.name.ar}`}>
+    <svg className={`logo ${className}`} viewBox={`${cx - half} ${top} ${half * 2} ${bottom - top}`} role="img" aria-label={`${BRAND.name.en} · ${BRAND.name.ar}`}>
       <defs>
-        <mask id="logo-crescent">
-          <circle cx={moon.x} cy={moon.y} r={moon.r} fill="#fff" />
-          <circle cx={moon.x + moon.r * 0.42} cy={moon.y - moon.r * 0.28} r={moon.r * 0.86} fill="#000" />
+        <mask id={`${uid}-pen`} maskUnits="userSpaceOnUse" x={ax0 - 40} y={ay0 - 40} width={arW + 80} height={arH + 80}>
+          <rect className="logo__pen" x={ax0 - 20} y={ay0 - 20} width={arW + 40} height={arH + 40} fill="#fff" />
         </mask>
-        <radialGradient id="logo-glow">
-          <stop offset="0" stopColor="var(--accent)" stopOpacity="0.35" />
-          <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
-        </radialGradient>
+        <mask id={`${uid}-moon`} maskUnits="userSpaceOnUse" x={moon.x - moon.r - 10} y={moon.y - moon.r - 10} width={moon.r * 2 + 20} height={moon.r * 2 + 20}>
+          <circle cx={moon.x} cy={moon.y} r={moon.r} fill="#fff" />
+          <circle cx={moon.x + moon.r * 0.38} cy={moon.y - moon.r * 0.22} r={moon.r * 0.88} fill="#000" />
+        </mask>
       </defs>
 
-      <g className="logo__moon">
-        <circle cx={moon.x} cy={moon.y} r={moon.r * 2.1} fill="url(#logo-glow)" />
-        <rect x={moon.x - moon.r} y={moon.y - moon.r} width={moon.r * 2} height={moon.r * 2} fill="var(--accent)" mask="url(#logo-crescent)" />
+      <g className="logo__sky">
+        <rect x={moon.x - moon.r} y={moon.y - moon.r} width={moon.r * 2} height={moon.r * 2} fill="var(--accent)" mask={`url(#${uid}-moon)`} />
+        <path
+          className="logo__star"
+          transform={`translate(${star.x} ${star.y}) scale(${star.r})`}
+          d="M0-1C.12-.12.12-.12 1 0 .12.12.12.12 0 1-.12.12-.12.12-1 0-.12-.12-.12-.12 0-1Z"
+        />
       </g>
 
-      <path className="logo__ar" d={LOGO.ar.d} />
-
-      {stars.map((st, i) => (
-        <g key={i} transform={`translate(${st.x} ${st.y})`}>
-          <path className="logo__star" d={STAR} transform={`scale(${st.r})`} style={{ animationDelay: `${st.delay}s, ${st.delay + 0.6}s` }} />
-        </g>
-      ))}
-      <g transform={`translate(${moon.x - moon.r * 1.6} ${moon.y - moon.r * 0.9})`}>
-        <path className="logo__star logo__star--small" d={STAR} transform="scale(26)" style={{ animationDelay: '1.5s, 2.4s' }} />
-      </g>
+      <path className="logo__ar" d={LOGO.ar.d} mask={`url(#${uid}-pen)`} />
+      {LOGO.ar.dots && <path className="logo__dots" d={LOGO.ar.dots} />}
 
       {latin && (
-        <g className="logo__en" transform={`translate(${cx - enW / 2} ${enBase})`}>
-          <g transform={`scale(${EN_SCALE})`}>
+        <g className="logo__en">
+          <g transform={`translate(${cx - enW / 2} ${enBase}) scale(${scale})`}>
             {placed.map((p, i) => (
-              <path key={i} d={p.d} transform={`translate(${p.at} 0)`} style={{ animationDelay: `${0.9 + i * 0.07}s` }} />
+              <path key={i} d={p.d} transform={`translate(${p.at} 0)`} />
             ))}
           </g>
-          {[-70, enW + 70].map((dx) => (
-            <path key={dx} className="logo__diamond" d={`M${dx} ${-capH / 2 - 26}l26 26-26 26-26-26Z`} />
-          ))}
+          <rect className="logo__rule" x={cx - enW / 2 - rule.gap - rule.len} y={enBase - capH / 2 - 3} width={rule.len} height="6" rx="3" />
+          <rect className="logo__rule" x={cx + enW / 2 + rule.gap} y={enBase - capH / 2 - 3} width={rule.len} height="6" rx="3" />
         </g>
       )}
     </svg>

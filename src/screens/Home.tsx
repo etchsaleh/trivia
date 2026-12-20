@@ -44,9 +44,7 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
         <h1 className="wordmark">
           <Logo />
         </h1>
-        <Band height={44} a="var(--team-2)" className="home__band" />
-        <p className="home__tagline">{t('tagline')}</p>
-        {wallet.played === 0 && wallet.credits > 0 && <p className="home__free">{t('firstFree')}</p>}
+        <Band height={28} a="var(--team-2)" className="home__band" />
       </section>
 
       <nav className="home__actions">
