@@ -78,7 +78,7 @@ const STRINGS = {
   hl_streak: { ar: 'سلسلة نارية: {team} أصابوا {n} أسئلة متتالية', en: 'Hot streak: {team} got {n} in a row' },
   hl_star: { ar: 'سؤال النجمة كان من نصيب {team} (+{pts})', en: '{team} took the star question (+{pts})' },
   hl_stumped: { ar: 'أعجز الجميع: {answer}', en: 'Stumped everyone: {answer}' },
-  announcer: { ar: 'المذيع (للألعاب بالإنجليزية حاليًا)', en: 'Announcer: Brian reads questions aloud (English games)' },
+  announcer: { ar: 'المذيع', en: 'Announcer' },
   readAloud: { ar: 'اقرأ بصوت', en: 'Read aloud' },
   stealTag: { ar: 'سرقة', en: 'steal' },
   powerOne: { ar: 'وسيلة واحدة لكل سؤال، ويمكن تغييرها حتى كشف الإجابة.', en: 'One per question. You can change it until the answer is shown.' },

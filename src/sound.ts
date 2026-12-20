@@ -198,18 +198,60 @@ export function playTune(tune: Tune, limit = Infinity, onEnd?: () => void): Tune
   }
 }
 
-let intro: HTMLAudioElement | null = null
+let introBuf: Promise<AudioBuffer | null> | null = null
+let intro: AudioBufferSourceNode | null = null
+
+/** Decode the jingle once. A data: URL (single-file build) is decoded in place, since a page's
+ *  content policy may block loading media or fetching from data: URLs. */
+export function loadIntro() {
+  const a = audio()
+  if (!a) return Promise.resolve(null)
+  introBuf ??= (async () => {
+    try {
+      let bytes: ArrayBuffer
+      if (introUrl.startsWith('data:')) {
+        const bin = atob(introUrl.slice(introUrl.indexOf(',') + 1))
+        const arr = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i)
+        bytes = arr.buffer
+      } else bytes = await (await fetch(introUrl)).arrayBuffer()
+      return await a.decodeAudioData(bytes)
+    } catch {
+      introBuf = null
+      return null
+    }
+  })()
+  return introBuf
+}
 
 /** The recorded "Yalla nil'ab" jingle, played as the board opens. Respects the sound setting. */
 export function playIntro() {
   if (!enabled) return
   stopIntro()
-  intro = new Audio(introUrl)
-  intro.volume = 0.9
-  void intro.play().catch(() => {})
+  const a = audio()
+  if (!a) return
+  const asked = performance.now()
+  void loadIntro().then((buf) => {
+    // Too late to feel like an intro (slow decode): skip rather than play over the game.
+    if (!buf || !enabled || performance.now() - asked > 2500) return
+    const src = a.createBufferSource()
+    const g = a.createGain()
+    g.gain.value = 0.9
+    src.buffer = buf
+    src.connect(g).connect(a.destination)
+    src.start()
+    intro = src
+    src.onended = () => {
+      if (intro === src) intro = null
+    }
+  })
 }
 
 export function stopIntro() {
-  intro?.pause()
+  try {
+    intro?.stop()
+  } catch {
+    /* already stopped */
+  }
   intro = null
 }
