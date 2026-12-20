@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Icon } from '../components/Icon'
 import { Band } from '../components/Band'
@@ -10,6 +10,7 @@ import { PER_TIER, type Action } from '../game/logic'
 import { useI18n } from '../i18n'
 import { packById } from '../packs'
 import { sfx, stopIntro } from '../sound'
+import { warmPack } from '../announcer'
 import type { GameState } from '../types'
 import { TIERS } from '../types'
 import { Question } from './Question'
@@ -36,6 +37,11 @@ const BANDS: [string, string][] = [
 
 export function Board({ state, dispatch, undo, canUndo, onQuit }: Props) {
   const { t, pick, num, lang, setLang } = useI18n()
+  // Fetch the announcer's clips for this board's packs ahead of time.
+  const announce = state.settings.announcer && lang === 'en'
+  useEffect(() => {
+    if (announce) for (const id of ['host', ...state.picks]) warmPack(id)
+  }, [announce, state.picks])
   const [menu, setMenu] = useState(false)
   const [settings, setSettings] = useState(false)
   const [confirm, setConfirm] = useState<'end' | 'quit' | null>(null)

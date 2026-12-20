@@ -5,22 +5,23 @@
  *
  *   AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=northeurope npm run gen:announcer
  *
- * Writes public/voice/en/{q,a,host}/*.mp3 and public/voice/en/manifest.json. Only new or changed
- * lines are recorded again. The key is read from the environment and never stored.
+ * Clips are kept one per line in voice-src/en/{q,a,host}/ (with recorded.json, the text each was
+ * recorded from), so only new or changed lines are recorded again. The game is served packed clips:
+ * public/voice/en/<pack>.mp3 holds every clip of one question pack back to back, and
+ * public/voice/en/manifest.json says where each clip starts. Few files load faster and fit hosts that
+ * limit file counts. With nothing to record, no key is needed (it just repacks). The key is read from
+ * the environment and never stored.
  */
 import { build } from 'esbuild'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const KEY = process.env.AZURE_SPEECH_KEY
 const REGION = process.env.AZURE_SPEECH_REGION || 'northeurope'
-if (!KEY) {
-  console.error('Set AZURE_SPEECH_KEY (and AZURE_SPEECH_REGION, default northeurope).')
-  process.exit(1)
-}
 const VOICE = 'en-US-Brian:DragonHDLatestNeural'
+const SRC = 'voice-src/en'
 const OUT = 'public/voice/en'
 const PERFORMER = new Set(['act', 'draw', 'describe'])
 
@@ -48,7 +49,7 @@ const PROMPT = {
   link: ["Four clues… what's the link?", 'What connects them all?'],
   clues: ['Three clues… who am I?', 'Listen to the clues… who is it?'],
   order: ['Put these in the right order!', 'Get them in order… all of them!'],
-  closest: ["Write down your best guess… closest number wins!"],
+  closest: ['Write down your best guess… closest number wins!'],
   text: ['Here it comes…'],
   video: ['Watch closely…'],
 }
@@ -56,9 +57,13 @@ const ANSWER = ['And the answer is… {a}!', "It's… {a}!", 'The answer… {a}!
 const HOST = {
   welcome: ["Welcome to Sahra! Get your teams ready… it's game time!"],
   star: ["Ooh! It's the star question! Double points!", 'Star question! This one is worth double!'],
-  steal: ["Time's up! Over to the other team… make it count!", "Time's up! Steal it if you can!", 'Ooh, time! The other team can steal it!'],
+  steal: [
+    "Time's up! Over to the other team… make it count!",
+    "Time's up! Steal it if you can!",
+    'Ooh, time! The other team can steal it!',
+  ],
   final: ['This is it… the final question! Place your bets!'],
-  winner: ['And we have our winners! What a game!', 'Give it up for tonight\'s champions!'],
+  winner: ['And we have our winners! What a game!', "Give it up for tonight's champions!"],
 }
 
 /** Plain text with "…" pauses → SSML. */
@@ -112,26 +117,31 @@ for (const p of PACKS)
     const intro = pick(INTRO[q.points], q.id)
     const body = q.q?.en ?? pick(PROMPT[q.kind] ?? PROMPT.text, q.id + 'p')
     const sum = fnv1a(`${q.q?.en ?? ''}|${q.a.en}`)
-    jobs.push({ path: `q/${q.id}.mp3`, kind: 'q', id: q.id, sum, text: `${intro} ${body}` })
-    if (q.kind !== 'order') jobs.push({ path: `a/${q.id}.mp3`, kind: 'a', id: q.id, sum, text: pick(ANSWER, q.id + 'a').replace('{a}', q.a.en) })
+    jobs.push({ path: `q/${q.id}.mp3`, bank: p.id, kind: 'q', id: q.id, sum, text: `${intro} ${body}` })
+    if (q.kind !== 'order')
+      jobs.push({ path: `a/${q.id}.mp3`, bank: p.id, kind: 'a', id: q.id, sum, text: pick(ANSWER, q.id + 'a').replace('{a}', q.a.en) })
   }
 for (const [name, lines] of Object.entries(HOST))
-  lines.forEach((text, i) => jobs.push({ path: `host/${name}-${i}.mp3`, kind: 'host', id: name, sum: fnv1a(text), text }))
+  lines.forEach((text, i) => jobs.push({ path: `host/${name}-${i}.mp3`, bank: 'host', kind: 'host', id: name, sum: fnv1a(text), text }))
 
-const manPath = `${OUT}/manifest.json`
-const old = existsSync(manPath) ? JSON.parse(readFileSync(manPath, 'utf8')) : { files: {} }
+const recPath = `${SRC}/recorded.json`
+const old = { files: existsSync(recPath) ? JSON.parse(readFileSync(recPath, 'utf8')) : {} }
 const files = {}
-for (const d of ['q', 'a', 'host']) mkdirSync(`${OUT}/${d}`, { recursive: true })
+for (const d of ['q', 'a', 'host']) mkdirSync(`${SRC}/${d}`, { recursive: true })
 
-const todo = jobs.filter((j) => !(old.files?.[j.path] === fnv1a(j.text) && existsSync(`${OUT}/${j.path}`)))
+const todo = jobs.filter((j) => !(old.files?.[j.path] === fnv1a(j.text) && existsSync(`${SRC}/${j.path}`)))
 console.log(`${jobs.length} lines, ${todo.length} to record (${todo.reduce((n, j) => n + j.text.length, 0)} characters)`)
+if (todo.length && !KEY) {
+  console.error('Set AZURE_SPEECH_KEY (and AZURE_SPEECH_REGION, default northeurope).')
+  process.exit(1)
+}
 
 let done = 0
 const workers = Array.from({ length: 6 }, async () => {
   while (todo.length) {
     const j = todo.shift()
     try {
-      writeFileSync(`${OUT}/${j.path}`, await tts(j.text))
+      writeFileSync(`${SRC}/${j.path}`, await tts(j.text))
       files[j.path] = fnv1a(j.text)
       if (++done % 50 === 0) console.log(`  ${done} recorded`)
     } catch (e) {
@@ -140,14 +150,31 @@ const workers = Array.from({ length: 6 }, async () => {
   }
 })
 await Promise.all(workers)
-for (const j of jobs) if (!files[j.path] && old.files?.[j.path] === fnv1a(j.text) && existsSync(`${OUT}/${j.path}`)) files[j.path] = old.files[j.path]
+for (const j of jobs)
+  if (!files[j.path] && old.files?.[j.path] === fnv1a(j.text) && existsSync(`${SRC}/${j.path}`)) files[j.path] = old.files[j.path]
 
-// What the game reads: per question, the checksum of its text (so edited questions never play stale audio).
-const manifest = { voice: VOICE, files, q: {}, a: {}, host: {} }
-for (const j of jobs) {
-  if (!files[j.path]) continue
-  if (j.kind === 'host') manifest.host[j.id] = (manifest.host[j.id] ?? 0) + 1
-  else manifest[j.kind][j.id] = j.sum
+writeFileSync(recPath, JSON.stringify(files, null, 0))
+
+// ---- Pack: one file per question pack, clips back to back (each MP3 decodes on its own). ----
+mkdirSync(OUT, { recursive: true })
+for (const f of readdirSync(OUT)) if (f.endsWith('.mp3')) rmSync(`${OUT}/${f}`)
+const banks = new Map()
+for (const j of jobs) if (files[j.path]) banks.set(j.bank, [...(banks.get(j.bank) ?? []), j])
+// What the game reads: per question, the checksum of its text (so edited questions never play stale
+// audio), and where each clip sits: key → [pack file, byte offset, byte length].
+const manifest = { voice: VOICE, q: {}, a: {}, host: {}, clips: {} }
+for (const [bank, list] of banks) {
+  const parts = []
+  let at = 0
+  for (const j of list) {
+    const buf = readFileSync(`${SRC}/${j.path}`)
+    manifest.clips[j.path.replace(/\.mp3$/, '')] = [bank, at, buf.length]
+    parts.push(buf)
+    at += buf.length
+    if (j.kind === 'host') manifest.host[j.id] = (manifest.host[j.id] ?? 0) + 1
+    else manifest[j.kind][j.id] = j.sum
+  }
+  writeFileSync(`${OUT}/${bank}.mp3`, Buffer.concat(parts))
 }
-writeFileSync(manPath, JSON.stringify(manifest))
-console.log(`done: ${done} recorded, manifest has ${Object.keys(files).length} clips`)
+writeFileSync(`${OUT}/manifest.json`, JSON.stringify(manifest))
+console.log(`done: ${done} recorded, ${Object.keys(manifest.clips).length} clips in ${banks.size} packs`)

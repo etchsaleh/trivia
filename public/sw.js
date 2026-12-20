@@ -11,7 +11,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return
-  // Pages and announcer clips: network first, so re-recorded clips and a new manifest arrive at once.
+  // Pages and announcer packs: network first, so re-recorded clips and a new manifest arrive at once.
   if (req.mode === 'navigate' || new URL(req.url).pathname.includes('/voice/')) {
     e.respondWith(
       fetch(req)

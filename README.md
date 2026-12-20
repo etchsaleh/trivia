@@ -83,7 +83,7 @@ Picture art:
 
 ### Announcer clips
 
-The English announcer plays pre-recorded clips in `public/voice/en/` (Azure neural voice, Brian HD). After adding or editing English questions, run `npm run gen:announcer` with `AZURE_SPEECH_KEY` (and optionally `AZURE_SPEECH_REGION`, default `northeurope`) set. Only new or changed clips are recorded; a question whose text changed stays silent until it is re-recorded. Performer rounds (act, draw, describe) are not read aloud.
+The English announcer plays pre-recorded clips (Azure neural voice, Brian HD). Each clip is kept in `voice-src/en/`; the game is served one packed file per question pack in `public/voice/en/`. After adding or editing English questions, run `npm run gen:announcer` with `AZURE_SPEECH_KEY` (and optionally `AZURE_SPEECH_REGION`, default `northeurope`) set. Only new or changed clips are recorded; a question whose text changed stays silent until it is re-recorded. Performer rounds (act, draw, describe) are not read aloud.
 
 ## Rebranding
 

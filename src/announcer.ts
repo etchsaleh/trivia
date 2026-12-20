@@ -1,6 +1,7 @@
 /**
  * The announcer: Brian (an Azure HD voice), pre-recorded for every question by
- * `npm run gen:announcer` into public/voice/en/. English games only; Arabic games stay silent.
+ * `npm run gen:announcer` into public/voice/en/: one file per question pack holding its clips back
+ * to back, and a manifest saying where each clip sits. English games only; Arabic stays silent.
  * Clips are fetched and played through WebAudio, which a page's media policy can't block.
  * Where the recordings aren't served (offline before first use) the announcer is simply quiet.
  */
@@ -13,12 +14,15 @@ interface Manifest {
   a: Record<string, string>
   /** Host line → how many variants exist. */
   host: Record<string, number>
+  /** Clip key ('q/<id>', 'a/<id>', 'host/<line>-<n>') → [pack file, byte offset, byte length]. */
+  clips: Record<string, [string, number, number]>
 }
 
 export type HostLine = 'welcome' | 'star' | 'steal' | 'final' | 'winner'
 
 const BASE = './voice/en/'
 let manifest: Promise<Manifest | null> | null = null
+const packs = new Map<string, Promise<ArrayBuffer | null>>()
 let current: AudioBufferSourceNode | null = null
 let turn = 0
 
@@ -40,15 +44,35 @@ export function loadAnnouncer(): Promise<Manifest | null> {
   return manifest
 }
 
-async function play(path: string) {
+/** A whole pack file, fetched once and kept for the rest of the game. */
+function pack(name: string) {
+  let p = packs.get(name)
+  if (!p) {
+    p = fetch(`${BASE}${name}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null)
+      .then((b) => {
+        if (!b) packs.delete(name)
+        return b
+      })
+    packs.set(name, p)
+  }
+  return p
+}
+
+async function play(key: string) {
   hush()
   const mine = turn
   const a = audio()
   if (!a) return
   try {
-    const res = await fetch(BASE + path)
-    if (!res.ok) return
-    const buf = await a.decodeAudioData(await res.arrayBuffer())
+    const where = (await loadAnnouncer())?.clips?.[key]
+    if (!where) return
+    const [name, at, len] = where
+    const bytes = await pack(name)
+    if (!bytes || mine !== turn) return
+    // decodeAudioData takes ownership of its buffer, so hand it a copy of just this clip.
+    const buf = await a.decodeAudioData(bytes.slice(at, at + len))
     // A newer line (or hush) came while this one loaded: drop it.
     if (mine !== turn) return
     const src = a.createBufferSource()
@@ -61,6 +85,12 @@ async function play(path: string) {
   }
 }
 
+/** Start loading a question's pack early, so its clip is ready when the question opens. */
+export function warmPack(name: string) {
+  // Performer packs (act, draw) have no clips, so no file.
+  void loadAnnouncer().then((m) => m && Object.values(m.clips ?? {}).some((c) => c[0] === name) && void pack(name))
+}
+
 /** Is there a recording of this exact question text? */
 export async function hasClip(kind: 'q' | 'a', id: string, qText: string | undefined, aText: string, lang: Lang) {
   if (lang !== 'en') return false
@@ -70,14 +100,14 @@ export async function hasClip(kind: 'q' | 'a', id: string, qText: string | undef
 
 /** Read a question (kind 'q') or its answer (kind 'a'), if recorded for this exact text. */
 export async function sayQuestion(kind: 'q' | 'a', id: string, qText: string | undefined, aText: string, lang: Lang) {
-  if (await hasClip(kind, id, qText, aText, lang)) void play(`${kind}/${id}.mp3`)
+  if (await hasClip(kind, id, qText, aText, lang)) void play(`${kind}/${id}`)
 }
 
 /** A host line between questions; a random variant when there are several. */
 export async function sayHost(line: HostLine, lang: Lang) {
   if (lang !== 'en') return
   const n = (await loadAnnouncer())?.host[line] ?? 0
-  if (n) void play(`host/${line}-${Math.floor(Math.random() * n)}.mp3`)
+  if (n) void play(`host/${line}-${Math.floor(Math.random() * n)}`)
 }
 
 export function hush() {
