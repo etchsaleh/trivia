@@ -21,7 +21,7 @@ interface Props {
 /** The intro (jingle with the logo) runs once per visit to the site, when it first opens. */
 let introShown = false
 /** When "يلا نلعب" is sung in the jingle (seconds from its start): the tagline lands on each word. */
-const SUNG_AT = [4.3, 4.72]
+const SUNG_AT = [3.95, 4.35]
 
 export function Home({ canResume, onNew, onResume, settings, onSettings }: Props) {
   const { t, rules, lang, setLang } = useI18n()
@@ -92,7 +92,6 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
         <h1 className="wordmark">
           <Logo />
         </h1>
-        <Band height={28} a="var(--team-2)" className="home__band" />
         <p className="home__tagline" lang="ar" dir="rtl">
           {['يلا', 'نلعب'].map((w, i) => (
             <span key={w} style={{ animationDelay: `${sung ? SUNG_AT[i] : 1 + i * 0.3}s` }}>
@@ -100,6 +99,7 @@ export function Home({ canResume, onNew, onResume, settings, onSettings }: Props
             </span>
           ))}
         </p>
+        <Band height={28} a="var(--team-2)" className="home__band" />
       </section>
 
       <nav className="home__actions">
