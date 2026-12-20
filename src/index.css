@@ -3124,89 +3124,57 @@ ul {
 .wordmark {
   display: flex;
   justify-content: center;
-  padding: 1.5rem 0 1.25rem;
+  padding: 1.25rem 0 1.5rem;
   font-size: 1rem;
   line-height: 1;
 }
 
 .logo {
   display: block;
-  width: min(88%, 30rem, 64vh);
+  width: min(94%, 34rem, 72vh);
   height: auto;
   overflow: visible;
 }
 
-.logo__ar {
-  fill: var(--paper);
-}
-
-/* The word is written in from right to left. */
-.logo__pen {
+/* One entrance: the title drops in and settles with a bounce. */
+.logo__title {
   transform-box: fill-box;
-  transform-origin: right center;
-  animation: logo-write 1.3s cubic-bezier(0.55, 0.1, 0.25, 1) 0.2s both;
+  transform-origin: 50% 100%;
+  animation: logo-drop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) 0.15s both;
 }
 
-@keyframes logo-write {
-  from {
-    transform: scaleX(0);
+@keyframes logo-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-30%) scale(0.85);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  75% {
+    transform: translateY(-3%) scale(0.98, 1.03);
   }
 }
 
-/* Then the dots are set. */
-.logo__dots {
-  fill: var(--accent);
+.logo__sparkles path {
   transform-box: fill-box;
   transform-origin: center;
-  animation: logo-dot 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5) 1.45s both;
+  animation: logo-twinkle 2.6s ease-in-out infinite;
 }
 
-@keyframes logo-dot {
-  from {
-    opacity: 0;
-    transform: translateY(-40%) scale(0.4);
-  }
+.logo__sparkles path:nth-child(2) {
+  animation-delay: 0.9s;
 }
 
-.logo__sky {
-  animation: logo-sky 1.4s ease-out 0.9s both;
-}
-
-@keyframes logo-sky {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-}
-
-.logo__star {
-  fill: var(--paper);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: logo-twinkle 3.2s ease-in-out 2.4s infinite;
+.logo__sparkles path:nth-child(3) {
+  animation-delay: 1.7s;
 }
 
 @keyframes logo-twinkle {
   50% {
-    opacity: 0.35;
-    scale: 0.7;
-  }
-}
-
-.logo__en {
-  fill: color-mix(in srgb, var(--paper) 88%, transparent);
-  animation: logo-en 0.9s ease-out 1.6s both;
-}
-
-.logo__rule {
-  fill: var(--accent);
-}
-
-@keyframes logo-en {
-  from {
-    opacity: 0;
-    letter-spacing: 0;
-    transform: translateY(20px);
+    opacity: 0.25;
+    scale: 0.5;
   }
 }
 

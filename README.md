@@ -6,7 +6,7 @@ A team trivia party game for one shared screen: a phone passed around, a tablet,
 
 1. Name 2–4 teams. Each team drafts **3 of 6 power-ups**: Call a friend, Two answers, The Pit (a correct answer takes the same points from a rival), Double, Shield (no steals) and Swap (replace the question).
 2. Teams take turns picking categories from a catalogue of 30, with search and group filters.
-3. The board has six questions per category at 200, 400 and 600 points. One tile is secretly **golden** and worth double.
+3. The board has six questions per category at 200, 400 and 600 points. One tile is secretly a **star question** worth double.
 4. A team opens a question; if they miss, the others can steal. The host shows the answer and taps who got it right.
 5. After the board there's a **final wager question**: each team bets points on one last answer.
 
@@ -93,7 +93,7 @@ The name, colours, fonts and decorative pattern live in one file: `src/brand/bra
 
 The icon, theme colour and manifest are generated from the same file at build time.
 
-The logo (`src/brand/Logo.tsx`) draws the Arabic name in Ruqaa calligraphy (Aref Ruqaa), written in from right to left, with the dots of ة in gold and a slim crescent above; the Latin name sits below between gold hairlines. The logo fonts are set in `logoFonts` in `brand.ts`. After changing the name or those fonts, run `npm run gen:logo` to regenerate the letter outlines (`src/brand/logo.ts`, shaped with HarfBuzz; fonts under the SIL Open Font License).
+The logo (`src/brand/Logo.tsx`) is a 3D game title: the Arabic name with one dark rim, a diagonal extrusion, a bevelled glossy face and a glint that sweeps across; if the name ends in ة, its dots become gems. Its colours are `logoColors` and its font is `logoFont` in `brand.ts` (any Google Font). After changing the name or font, run `npm run gen:logo` to regenerate the letter outlines (`src/brand/logo.ts`, shaped with HarfBuzz; fonts under the SIL Open Font License). The app icon is built from the same colours.
 
 ## Structure
 

@@ -1,6 +1,6 @@
 // Generates src/brand/logo.ts: the wordmark as vector outlines, so it looks
 // identical everywhere and needs no font loaded.
-// Run after changing the name or logo fonts in src/brand/brand.ts: npm run gen:logo
+// Run after changing the name or logo font in src/brand/brand.ts: npm run gen:logo
 //
 // Text is shaped with HarfBuzz (correct Arabic joining). If the Arabic name
 // ends in ة, its two dots are kept apart so the logo can colour them.
@@ -68,7 +68,7 @@ const boundsOf = (boxes) => {
 }
 
 // ---- Arabic ----
-const arFont = await loadFont(BRAND.logoFonts.arabic)
+const arFont = await loadFont(BRAND.logoFont)
 const ar = BRAND.name.ar
 const full = shape(arFont, ar)
 let body = full
@@ -104,19 +104,11 @@ if (ar.endsWith('ة')) {
   }
 }
 
-// ---- Latin: separate glyphs, so the logo can space them out ----
-const enFont = await loadFont(BRAND.logoFonts.latin)
-const en = shape(enFont, BRAND.name.en.toUpperCase())
-
 const data = {
   ar: {
     d: body.map((g) => g.d).join(''),
     dots: dots.map((g) => g.d).join(''),
     box: boundsOf(full.map((g) => g.box)),
-  },
-  en: {
-    glyphs: en.map((g) => ({ d: g.d, x0: round(g.box?.[0] ?? 0), x1: round(g.box?.[2] ?? 0) })),
-    box: boundsOf(en.map((g) => g.box)),
   },
 }
 
@@ -126,9 +118,8 @@ writeFileSync(
 // Units: font units, y down, baseline at 0.
 export interface LogoData {
   ar: { d: string; dots: string; box: [number, number, number, number] }
-  en: { glyphs: { d: string; x0: number; x1: number }[]; box: [number, number, number, number] }
 }
 export const LOGO: LogoData = ${JSON.stringify(data)}
 `,
 )
-console.log('logo:', ar, BRAND.name.en, 'box', data.ar.box, 'dots', dots.length ? 'yes' : 'no', 'en box', data.en.box)
+console.log('logo:', ar, 'box', data.ar.box, 'dots', dots.length ? 'yes' : 'no')

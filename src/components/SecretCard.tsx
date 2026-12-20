@@ -87,7 +87,7 @@ export function SecretCardPage({ card }: { card: CardData }) {
   return (
     <main className="card-page" dir={card.lang === 'ar' ? 'rtl' : 'ltr'} lang={card.lang}>
       <Band height={26} />
-      <Logo className="card-page__logo" latin={card.lang === 'en'} />
+      <Logo className="card-page__logo" />
       <p className="card-page__title">{tx.title}</p>
       {tx.prompt[card.kind] && <p className="card-page__prompt">{tx.prompt[card.kind]}</p>}
       <button className={`card-page__word ${hidden ? 'is-hidden' : ''}`} onClick={() => setHidden(!hidden)}>

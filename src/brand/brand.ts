@@ -52,12 +52,18 @@ export interface Brand {
   /** Decorative band drawn across headers and the timer. */
   pattern: 'sadu' | 'stripes' | 'dots'
   /**
-   * Fonts the logo is drawn from (paths in the google/fonts GitHub repo, all
-   * SIL Open Font License). Run `npm run gen:logo` after changing these or the name.
+   * Font the Arabic logo is drawn from (a path in the google/fonts GitHub repo,
+   * SIL Open Font License). Run `npm run gen:logo` after changing it or the name.
    */
-  logoFonts: {
-    arabic: { file: string; wght?: number }
-    latin: { file: string; wght?: number }
+  logoFont: { file: string; wght?: number }
+  /** The 3D logo: face gradient (top to bottom), extrusion (top to bottom), gem dots, rim. */
+  logoColors: {
+    face: [string, string, string]
+    bevel: string
+    side: [string, string]
+    gem: [string, string, string]
+    gemSide: string
+    rim: string
   }
 }
 
@@ -77,7 +83,7 @@ export const BRAND: Brand = {
     text: '#f4ead8',
     textDim: '#b9b2c9',
     ink: '#12133a',
-    accent: '#eba53a',
+    accent: '#ff5c8a',
     team: ['#e2493b', '#22b3a6', '#9cc24a', '#a77be0'],
     danger: '#e2493b',
     success: '#9cc24a',
@@ -87,9 +93,14 @@ export const BRAND: Brand = {
     text: "'Readex Pro Variable', system-ui, -apple-system, 'Segoe UI', sans-serif",
   },
   pattern: 'sadu',
-  logoFonts: {
-    arabic: { file: 'ofl/arefruqaa/ArefRuqaa-Bold.ttf' },
-    latin: { file: 'ofl/readexpro/ReadexPro[HEXP,wght].ttf', wght: 500 },
+  logoFont: { file: 'ofl/kufam/Kufam[wght].ttf', wght: 900 },
+  logoColors: {
+    face: ['#ffffff', '#9fe8ff', '#3aa6f5'],
+    bevel: '#ffffff',
+    side: ['#6a3bd1', '#22104f'],
+    gem: ['#ffc2d6', '#ff5c8a', '#c41d5a'],
+    gemSide: '#7a0f3a',
+    rim: '#0e0a2b',
   },
 }
 
@@ -116,10 +127,14 @@ export function themeVars(b: Brand = BRAND): Record<string, string> {
   }
 }
 
-/** App icon, generated from the brand colours: the logo's crescent and its two star dots. Replace with your own SVG if you like. */
+/** App icon, generated from the logo colours: the two gem dots of the logo's ة, in 3D. Replace with your own SVG if you like. */
 export function iconSvg(b: Brand = BRAND): string {
-  const c = b.colors
-  const star = (x: number, y: number, r: number) =>
-    `<path transform="translate(${x} ${y}) scale(${r})" d="M0-1L.24-.32 1 0 .24.32 0 1-.24.32-1 0-.24-.32Z" fill="${c.accent}"/>`
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><mask id="m"><rect width="64" height="64" fill="#fff"/><circle cx="40" cy="25" r="17" fill="#000"/></mask><radialGradient id="g"><stop offset="0" stop-color="${c.accent}" stop-opacity=".35"/><stop offset="1" stop-color="${c.accent}" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="${c.bg}"/><circle cx="30" cy="34" r="28" fill="url(#g)"/><circle cx="30" cy="34" r="19" fill="${c.accent}" mask="url(#m)"/>${star(46, 44, 7)}${star(53, 33, 5)}<rect x="10" y="55" width="44" height="3" rx="1.5" fill="${c.team[1]}"/></svg>`
+  const c = b.logoColors
+  const gem = (x: number, y: number) =>
+    `<rect x="${x}" y="${y + 6}" width="18" height="18" rx="6" fill="${c.rim}" stroke="${c.rim}" stroke-width="6"/>` +
+    `<rect x="${x}" y="${y + 4}" width="18" height="18" rx="6" fill="${c.gemSide}"/>` +
+    `<rect x="${x}" y="${y - 1}" width="18" height="18" rx="6" fill="${c.gem[0]}"/>` +
+    `<rect x="${x}" y="${y}" width="18" height="18" rx="6" fill="url(#g)"/>` +
+    `<rect x="${x + 3}" y="${y + 2}" width="12" height="5" rx="2.5" fill="#fff" opacity=".45"/>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.gem[0]}"/><stop offset=".5" stop-color="${c.gem[1]}"/><stop offset="1" stop-color="${c.gem[2]}"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="${b.colors.bg}"/>${gem(10, 20)}${gem(36, 20)}<path transform="translate(50 12) scale(5)" d="M0-1C.1-.1.1-.1 1 0 .1.1.1.1 0 1-.1.1-.1.1-1 0-.1-.1-.1-.1 0-1Z" fill="${c.face[1]}"/></svg>`
 }

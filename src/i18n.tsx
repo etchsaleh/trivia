@@ -54,7 +54,7 @@ const STRINGS = {
   confirmQuit: { ar: 'ستُحذف اللعبة الحالية. هل أنت متأكد؟', en: 'This deletes the current game. Are you sure?' },
 
   points: { ar: 'نقطة', en: 'points' },
-  golden: { ar: 'سؤال ذهبي', en: 'Golden question' },
+  golden: { ar: 'سؤال النجمة', en: 'Star question' },
   goldenSub: { ar: 'النقاط مضاعفة', en: 'Double points' },
   answeringNow: { ar: 'يجيب الآن: {team}', en: 'Answering: {team}' },
   performing: { ar: 'يؤدي الآن: {team}', en: 'Performing: {team}' },
@@ -184,7 +184,7 @@ const RULES: { ar: string[]; en: string[] } = {
   ar: [
     'سمّوا الفرق، ثم يختار كل فريق ٣ وسائل مساعدة من ٦.',
     'يختار كل فريق فئاته بالتناوب: أسئلة، خرائط، أعلام، معالم، ملصقات، تمثيل وأكثر.',
-    'في كل دور، يفتح الفريق سؤالًا من اللوحة: ٢٠٠ أو ٤٠٠ أو ٦٠٠ نقطة. وفي كل لوحة سؤال ذهبي مخفي بنقاط مضاعفة.',
+    'في كل دور، يفتح الفريق سؤالًا من اللوحة: ٢٠٠ أو ٤٠٠ أو ٦٠٠ نقطة. وفي كل لوحة سؤال نجمة مخفي بنقاط مضاعفة.',
     'إن أخطأ الفريق أو انتهى الوقت، تنتقل فرصة السرقة للفريق الآخر.',
     'في أسئلة التمثيل والرسم والوصف، يمسح المؤدي رمز QR فتظهر الكلمة على جواله فقط.',
     'بعد اللوحة يأتي السؤال الأخير: كل فريق يراهن بنقاطه. والأعلى نقاطًا يفوز.',
@@ -192,7 +192,7 @@ const RULES: { ar: string[]; en: string[] } = {
   en: [
     'Name the teams, then each team picks 3 of 6 power-ups.',
     'Teams take turns picking categories: trivia, maps, flags, landmarks, posters, charades and more.',
-    'Each turn, a team opens a question worth 200, 400 or 600. Every board hides one golden question worth double.',
+    'Each turn, a team opens a question worth 200, 400 or 600. Every board hides one star question worth double.',
     'If the team gets it wrong or runs out of time, the other team can steal.',
     'In act, draw and describe questions, the performer scans a QR code and the word appears on their phone only.',
     'After the board comes the final question: each team bets its points. Highest score wins.',
