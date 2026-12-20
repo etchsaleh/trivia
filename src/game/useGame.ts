@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react'
+import { store } from '../storage'
 import type { GameState } from '../types'
 import { DEFAULT_SETTINGS, initialState, reducer, type Action } from './logic'
 
@@ -7,7 +8,7 @@ const UNDOABLE = new Set<Action['type']>(['award', 'adjust', 'end'])
 
 function load(): GameState {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = store.get(KEY)
     if (raw) {
       const s = JSON.parse(raw) as GameState
       return { ...s, settings: { ...DEFAULT_SETTINGS, ...s.settings } }
@@ -26,7 +27,7 @@ export function useGame() {
   stateRef.current = state
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(state))
+    store.set(KEY, JSON.stringify(state))
   }, [state])
 
   const dispatch = useCallback((a: Action) => {

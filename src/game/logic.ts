@@ -1,4 +1,5 @@
 import { PACKS, packById } from '../packs'
+import { store } from '../storage'
 import type { Cell, GameState, LifelineId, Settings, Team } from '../types'
 import { TIERS } from '../types'
 
@@ -55,13 +56,13 @@ const freshTeam = (name: string): Team => ({
 const USED_KEY = 'majlis.used'
 export const loadUsed = (): string[] => {
   try {
-    return JSON.parse(localStorage.getItem(USED_KEY) || '[]')
+    return JSON.parse(store.get(USED_KEY) || '[]')
   } catch {
     return []
   }
 }
-const saveUsed = (ids: string[]) => localStorage.setItem(USED_KEY, JSON.stringify(ids.slice(-2000)))
-export const clearUsed = () => localStorage.removeItem(USED_KEY)
+const saveUsed = (ids: string[]) => store.set(USED_KEY, JSON.stringify(ids.slice(-2000)))
+export const clearUsed = () => store.remove(USED_KEY)
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { store } from './storage'
 import type { L, Lang } from './types'
 
 const STRINGS = {
@@ -124,13 +125,13 @@ const LANG_KEY = 'majlis.lang'
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {
-    const saved = localStorage.getItem(LANG_KEY)
+    const saved = store.get(LANG_KEY)
     if (saved === 'ar' || saved === 'en') return saved
     return navigator.language?.startsWith('ar') ? 'ar' : 'en'
   })
 
   useEffect(() => {
-    localStorage.setItem(LANG_KEY, lang)
+    store.set(LANG_KEY, lang)
     document.documentElement.lang = lang
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
   }, [lang])
