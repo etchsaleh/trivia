@@ -187,6 +187,19 @@ export async function drawRecapCard(c: CardInput): Promise<Blob> {
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('toBlob failed'))), 'image/png'))
 }
 
+interface DownloadsNs {
+  save: (r: { filename: string; data: Blob }) => Promise<{ status: string }>
+}
+let downloadsNs: Promise<DownloadsNs | null> | null = null
+
+/** Inside the Claude artifact viewer, files are saved through its `downloads` capability. */
+export function warmDownloads(): Promise<DownloadsNs | null> {
+  const c = (window as unknown as { claude?: { use?: (n: string) => Promise<unknown> } }).claude
+  if (!c?.use) return Promise.resolve(null)
+  downloadsNs ??= c.use('downloads').then((x) => (x as DownloadsNs | null) ?? null, () => null)
+  return downloadsNs
+}
+
 /** Share the image where the browser can (phones), otherwise download it. Returns 'shared' or 'saved'. */
 export async function shareOrSave(blob: Blob, filename: string, title: string): Promise<'shared' | 'saved'> {
   const file = new File([blob], filename, { type: 'image/png' })
@@ -196,6 +209,15 @@ export async function shareOrSave(blob: Blob, filename: string, title: string): 
       return 'shared'
     } catch (e) {
       if ((e as Error).name === 'AbortError') return 'shared'
+    }
+  }
+  const ns = await Promise.race([warmDownloads(), new Promise<null>((r) => setTimeout(() => r(null), 1500))])
+  if (ns) {
+    try {
+      await ns.save({ filename, data: blob })
+      return 'saved'
+    } catch {
+      return 'shared'
     }
   }
   const url = URL.createObjectURL(blob)
