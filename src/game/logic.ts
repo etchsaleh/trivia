@@ -16,7 +16,6 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   finalRound: true,
   announcer: false,
-  voices: {},
 }
 
 export const DEFAULT_POWERS: PowerId[] = ['call', 'twice', 'pit']

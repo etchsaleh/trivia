@@ -1,65 +1,75 @@
 /**
- * The announcer: reads text aloud with the device's built-in speech voices (Web Speech API).
- * No audio files and no service: what voices exist depends on the device and browser.
+ * The announcer: Brian (an Azure HD voice), pre-recorded for every question by
+ * `npm run gen:announcer` into public/voice/en/. English games only; Arabic games stay silent.
+ * Where the recordings aren't served (the single-file preview, offline before first use)
+ * the announcer is simply quiet.
  */
 import type { Lang } from './types'
 
-const synth = () => (typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null)
-
-export const canSpeak = () => !!synth()
-
-/**
- * The only voices the announcer uses, in order of preference: Apple's Samantha, Daniel and Rishi.
- * Arabic has none for now (device Arabic voices sound robotic), so Arabic games stay silent.
- */
-const PICKED: Record<Lang, string[]> = {
-  en: ['Samantha', 'Daniel', 'Rishi'],
-  ar: [],
+interface Manifest {
+  /** Question id → checksum of the text it was recorded from. */
+  q: Record<string, string>
+  a: Record<string, string>
+  /** Host line → how many variants exist. */
+  host: Record<string, number>
 }
 
-/** The hand-picked voices this device has for a language (may be none). */
-export function voicesFor(lang: Lang): SpeechSynthesisVoice[] {
-  const s = synth()
-  if (!s) return []
-  const all = s.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang))
-  const picked = PICKED[lang]
-    .map((name) => all.filter((v) => v.name.toLowerCase().startsWith(name.toLowerCase())))
-    // Prefer the Enhanced/Premium download of a voice when the device has it.
-    .flatMap((group) => group.sort((a, b) => Number(/enhanced|premium/i.test(b.name)) - Number(/enhanced|premium/i.test(a.name))).slice(0, 1))
-  return picked
+export type HostLine = 'welcome' | 'star' | 'steal' | 'final' | 'winner'
+
+const BASE = './voice/en/'
+let manifest: Promise<Manifest | null> | null = null
+let player: HTMLAudioElement | null = null
+
+/** Must match fnv1a in scripts/gen-announcer.mjs. */
+export function fnv1a(s: string) {
+  let h = 0x811c9dc5
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(16)
 }
 
-/** Whether the announcer can speak this language on this device. */
-export const hasVoice = (lang: Lang) => voicesFor(lang).length > 0
-
-/** Voices load late in some browsers: call back when the list changes. */
-export function onVoicesChanged(cb: () => void) {
-  const s = synth()
-  if (!s) return () => {}
-  s.addEventListener('voiceschanged', cb)
-  return () => s.removeEventListener('voiceschanged', cb)
+/** Load the list of recorded clips once. */
+export function loadAnnouncer(): Promise<Manifest | null> {
+  manifest ??= fetch(BASE + 'manifest.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : null))
+    .catch(() => null)
+  return manifest
 }
 
-/** Read text aloud, replacing whatever is being read. */
-export function speak(text: string, lang: Lang, voiceURI?: string) {
-  const s = synth()
-  if (!s || !text.trim()) return
-  // Speech engines vary a lot between devices: never let one break the game.
+function play(path: string) {
   try {
-    s.cancel()
-    const u = new SpeechSynthesisUtterance(text.replace(/[«»"“”]/g, ''))
-    const voices = voicesFor(lang)
-    const v = voices.find((x) => x.voiceURI === voiceURI) ?? voices[0]
-    if (!v) return
-    u.voice = v
-    u.lang = v.lang
-    u.rate = lang === 'ar' ? 0.95 : 1
-    s.speak(u)
+    player ??= new Audio()
+    player.pause()
+    player.src = BASE + path
+    void player.play().catch(() => {
+      /* autoplay refused or file missing: stay quiet */
+    })
   } catch {
-    /* no speech on this device */
+    /* no audio on this device */
   }
 }
 
+/** Is there a recording of this exact question text? */
+export async function hasClip(kind: 'q' | 'a', id: string, qText: string | undefined, aText: string, lang: Lang) {
+  if (lang !== 'en') return false
+  const m = await loadAnnouncer()
+  return !!m && m[kind][id] === fnv1a(`${qText ?? ''}|${aText}`)
+}
+
+/** Read a question (kind 'q') or its answer (kind 'a'), if recorded for this exact text. */
+export async function sayQuestion(kind: 'q' | 'a', id: string, qText: string | undefined, aText: string, lang: Lang) {
+  if (await hasClip(kind, id, qText, aText, lang)) play(`${kind}/${id}.mp3`)
+}
+
+/** A host line between questions; a random variant when there are several. */
+export async function sayHost(line: HostLine, lang: Lang) {
+  if (lang !== 'en') return
+  const n = (await loadAnnouncer())?.host[line] ?? 0
+  if (n) play(`host/${line}-${Math.floor(Math.random() * n)}.mp3`)
+}
+
 export function hush() {
-  synth()?.cancel()
+  player?.pause()
 }

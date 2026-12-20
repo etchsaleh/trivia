@@ -135,10 +135,8 @@ export interface Settings {
   performSeconds: number
   sound: boolean
   finalRound: boolean
-  /** Read questions and answers aloud with the device's speech voices. */
+  /** Brian reads questions and answers aloud (English games). */
   announcer: boolean
-  /** Chosen speech voice (voiceURI) per language; empty for the default. */
-  voices: { ar?: string; en?: string }
 }
 
 /** One awarded question, kept for the end-of-game recap. */

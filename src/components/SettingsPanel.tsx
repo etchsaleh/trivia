@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { canSpeak, onVoicesChanged, speak, voicesFor } from '../announcer'
+import { useState } from 'react'
 import { clearUsed } from '../game/logic'
 import { useI18n } from '../i18n'
 import type { Settings } from '../types'
@@ -31,44 +30,6 @@ function Stepper({ label, value, step, min, max, onChange }: { label: string; va
   )
 }
 
-function VoicePicker({ settings, onChange }: Props) {
-  const { t } = useI18n()
-  // The announcer speaks English only for now, whatever the screen language.
-  const lang = 'en'
-  const [voices, setVoices] = useState(() => voicesFor(lang))
-  useEffect(() => {
-    setVoices(voicesFor(lang))
-    return onVoicesChanged(() => setVoices(voicesFor(lang)))
-  }, [])
-  if (!voices.length) return <p className="muted">{t('noVoices')}</p>
-  return (
-    <label className="setting setting--stack">
-      <span>{t('announcerVoice')}</span>
-      <span className="row">
-        <select
-          className="select"
-          value={settings.voices?.[lang] ?? voices[0].voiceURI}
-          onChange={(e) => onChange({ voices: { ...settings.voices, [lang]: e.target.value || undefined } })}
-        >
-          {voices.map((v) => (
-            <option key={v.voiceURI} value={v.voiceURI}>
-              {v.name}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className="iconbtn"
-          aria-label={t('readAloud')}
-          onClick={() => speak("Welcome to tonight's game!", lang, settings.voices?.[lang])}
-        >
-          <Icon name="speaker" size={18} />
-        </button>
-      </span>
-    </label>
-  )
-}
-
 export function SettingsPanel({ settings, onChange }: Props) {
   const { t } = useI18n()
   const [cleared, setCleared] = useState(false)
@@ -86,15 +47,10 @@ export function SettingsPanel({ settings, onChange }: Props) {
         <span>{t('sound')}</span>
         <input type="checkbox" className="switch" checked={settings.sound} onChange={(e) => onChange({ sound: e.target.checked })} />
       </label>
-      {canSpeak() && (
-        <>
-          <label className="setting">
-            <span>{t('announcer')}</span>
-            <input type="checkbox" className="switch" checked={settings.announcer} onChange={(e) => onChange({ announcer: e.target.checked })} />
-          </label>
-          {settings.announcer && <VoicePicker settings={settings} onChange={onChange} />}
-        </>
-      )}
+      <label className="setting">
+        <span>{t('announcer')}</span>
+        <input type="checkbox" className="switch" checked={settings.announcer} onChange={(e) => onChange({ announcer: e.target.checked })} />
+      </label>
       <div className="setting setting--stack">
         <p className="muted">{t('resetHistoryHint')}</p>
         <button

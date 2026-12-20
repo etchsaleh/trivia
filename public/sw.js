@@ -11,15 +11,18 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return
-  if (req.mode === 'navigate') {
+  // Pages and announcer clips: network first, so re-recorded clips and a new manifest arrive at once.
+  if (req.mode === 'navigate' || new URL(req.url).pathname.includes('/voice/')) {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone()
-          caches.open(CACHE).then((c) => c.put(req, copy))
+          if (res.status === 200) {
+            const copy = res.clone()
+            caches.open(CACHE).then((c) => c.put(req, copy))
+          }
           return res
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./'))),
+        .catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('./') : Response.error()))),
     )
     return
   }
@@ -28,7 +31,7 @@ self.addEventListener('fetch', (e) => {
       (hit) =>
         hit ||
         fetch(req).then((res) => {
-          if (res.ok) {
+          if (res.status === 200) {
             const copy = res.clone()
             caches.open(CACHE).then((c) => c.put(req, copy))
           }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { hasVoice, hush, speak } from '../announcer'
+import { hasClip, hush, sayHost, sayQuestion } from '../announcer'
 import { Band } from '../components/Band'
 import { Confetti } from '../components/fx'
 import { Icon } from '../components/Icon'
@@ -152,6 +152,7 @@ export function Question({ state, dispatch }: Props) {
       setBurst(Date.now())
       // Another team answered the turn team's question: that's a steal. Celebrate until the tune ends.
       if (team !== state.turn && q.kind !== 'closest') {
+        hush()
         const pb = playTune(TUNES.havanagila)
         setStolen(team)
         const timer = window.setTimeout(() => {
@@ -256,18 +257,30 @@ export function Question({ state, dispatch }: Props) {
     )
   }
 
-  // Announcer: read the question when it opens and the answer when it is shown.
-  const spoken = performer ? '' : q.q ? pick(q.q) : q.kind === 'picture' ? picturePrompt : ''
-  const voice = state.settings.voices?.[lang]
-  const say = (text: string) => speak(text, lang, voice)
-  const announce = state.settings.announcer
+  // Announcer (Brian, English games): the question when it opens, the answer when it is shown,
+  // plus host lines for the star question and the steal. Performer secrets are never read.
+  const announce = state.settings.announcer && lang === 'en' && !performer
+  const readQ = () => sayQuestion('q', q.id, q.q?.en, q.a.en, lang)
+  const [canRead, setCanRead] = useState(false)
   useEffect(() => {
-    if (!announce || stage !== 'ask' || !spoken) return
-    const id = setTimeout(() => say(spoken), cell.golden ? 1800 : 350)
+    let live = true
+    if (announce) void hasClip('q', q.id, q.q?.en, q.a.en, lang).then((ok) => live && setCanRead(ok))
+    else setCanRead(false)
+    return () => {
+      live = false
+    }
+  }, [announce, q, lang])
+  useEffect(() => {
+    if (!announce || stage !== 'ask') return
+    if (cell.golden) void sayHost('star', lang)
+    const id = setTimeout(readQ, cell.golden ? 2800 : 350)
     return () => clearTimeout(id)
-  }, [announce, stage === 'ask', spoken])
+  }, [announce, stage === 'ask', q.id])
   useEffect(() => {
-    if (announce && revealed && q.kind !== 'order') say(`${t('answer')}: ${pick(q.a)}`)
+    if (announce && stage === 'steal') void sayHost('steal', lang)
+  }, [announce, stage])
+  useEffect(() => {
+    if (announce && revealed && q.kind !== 'order') void sayQuestion('a', q.id, q.q?.en, q.a.en, lang)
   }, [announce, revealed])
   useEffect(() => () => hush(), [])
 
@@ -322,8 +335,8 @@ export function Question({ state, dispatch }: Props) {
                 <button className="iconbtn" onClick={timer.restart} aria-label={t('restartTimer')}>
                   <Icon name="restart" size={18} />
                 </button>
-                {spoken && announce && hasVoice(lang) && (
-                  <button className="iconbtn" onClick={() => say(spoken)} aria-label={t('readAloud')} title={t('readAloud')}>
+                {canRead && (
+                  <button className="iconbtn" onClick={readQ} aria-label={t('readAloud')} title={t('readAloud')}>
                     <Icon name="speaker" size={18} />
                   </button>
                 )}

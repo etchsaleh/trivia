@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { hush, sayHost, sayQuestion } from '../announcer'
 import { Icon } from '../components/Icon'
 import { Band } from '../components/Band'
 import { Scoreboard } from '../components/Scoreboard'
@@ -17,12 +19,22 @@ interface Props {
 const STEPS = [100, 200]
 
 export function Final({ state, dispatch }: Props) {
-  const { t, pick, num } = useI18n()
+  const { t, pick, num, lang } = useI18n()
   const f = state.final!
   const q = questionById(f.questionId)!
   const pack = PACKS.find((p) => p.questions.some((x) => x.id === q.id))!
   const timer = useCountdown(30, `final-${f.stage}`, () => sfx.timeUp())
   const allMarked = f.results.every((r) => r !== null)
+
+  // Announcer: the big intro at the wager, then the question and its answer.
+  const announce = state.settings.announcer && lang === 'en'
+  useEffect(() => {
+    if (!announce) return
+    if (f.stage === 'wager') void sayHost('final', lang)
+    if (f.stage === 'ask') void sayQuestion('q', q.id, q.q?.en, q.a.en, lang)
+    if (f.stage === 'answer') void sayQuestion('a', q.id, q.q?.en, q.a.en, lang)
+  }, [announce, f.stage])
+  useEffect(() => () => hush(), [])
 
   return (
     <main className="screen final">
