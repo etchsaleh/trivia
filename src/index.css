@@ -1434,6 +1434,58 @@ ul {
   }
 }
 
+/* ---------- Opening splash: a tap starts the jingle and the logo together ---------- */
+.home--splash {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+
+.splash {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 2rem 3rem;
+  background: none;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+  animation: rise 0.5s ease-out both;
+}
+
+.splash__play {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: splash-pulse 1.8s ease-out infinite;
+}
+
+.splash:focus-visible {
+  outline: none;
+}
+
+.splash:focus-visible .splash__play {
+  outline: 3px solid var(--text);
+  outline-offset: 6px;
+}
+
+.splash__label {
+  font-family: var(--display);
+  font-size: var(--fs-3);
+  letter-spacing: 0.02em;
+}
+
+@keyframes splash-pulse {
+  to {
+    box-shadow: 0 0 0 2.2rem transparent;
+  }
+}
+
 /* ---------- Home intro: bands weave in, then the wordmark rises ---------- */
 .home__band {
   animation: weave 0.9s cubic-bezier(0.6, 0, 0.2, 1) both;

@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { teamStyle } from '../components/teamColors'
 import { categoriesNeeded, categoriesPerTeam, freshCount, loadUsed, pickingTeam, type Action } from '../game/logic'
 import { useI18n } from '../i18n'
 import { GROUPS, PACKS } from '../packs'
-import { loadIntro, sfx } from '../sound'
+import { sfx } from '../sound'
 import type { GameState, GroupId } from '../types'
 
 interface Props {
@@ -16,7 +16,6 @@ interface Props {
 }
 
 export function Pick({ state, dispatch, onBack, onStart, credits }: Props) {
-  useEffect(() => void loadIntro(), [])
   const { t, pick, kindLabel, lang } = useI18n()
   const used = useMemo(loadUsed, [])
   const [group, setGroup] = useState<GroupId | 'all'>('all')

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { Band } from '../components/Band'
 import { Logo } from '../brand/Logo'
@@ -7,6 +7,7 @@ import { Sheet } from '../components/Sheet'
 import { useI18n } from '../i18n'
 import { useWallet } from '../store/wallet'
 import { Store } from './Store'
+import { canAutoplay, loadIntro, playIntro, stopIntro } from '../sound'
 import type { Settings } from '../types'
 
 interface Props {
@@ -17,10 +18,53 @@ interface Props {
   onSettings: (patch: Partial<Settings>) => void
 }
 
+/** The intro (jingle with the logo) runs once per visit to the site, when it first opens. */
+let introShown = false
+
 export function Home({ canResume, onNew, onResume, settings, onSettings }: Props) {
   const { t, rules, lang, setLang } = useI18n()
   const wallet = useWallet()
   const [sheet, setSheet] = useState<'rules' | 'settings' | 'store' | null>(null)
+  // 'check': deciding whether sound may start on its own; 'tap': waiting for a tap to start; 'go': home is shown.
+  const [intro, setIntro] = useState<'check' | 'tap' | 'go'>(() => (introShown || !settings.sound ? 'go' : 'check'))
+
+  const begin = async () => {
+    introShown = true
+    await playIntro()
+    setIntro('go')
+  }
+
+  useEffect(() => {
+    if (intro !== 'check') return
+    let live = true
+    void loadIntro()
+    void canAutoplay().then((ok) => {
+      if (!live) return
+      if (ok) void begin()
+      else setIntro('tap')
+    })
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Leaving home cuts the jingle short.
+  useEffect(() => () => stopIntro(), [])
+
+  if (intro !== 'go')
+    return (
+      <main className="home home--splash">
+        {intro === 'tap' && (
+          <button className="splash" onClick={() => void begin()} autoFocus>
+            <span className="splash__play">
+              <Icon name="play" size={44} />
+            </span>
+            <span className="splash__label">{t('tapToStart')}</span>
+          </button>
+        )}
+      </main>
+    )
 
   return (
     <main className="home">

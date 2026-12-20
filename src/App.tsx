@@ -9,7 +9,7 @@ import { Pick } from './screens/Pick'
 import { Results } from './screens/Results'
 import { Setup } from './screens/Setup'
 import { Store } from './screens/Store'
-import { playIntro, setSoundEnabled } from './sound'
+import { setSoundEnabled } from './sound'
 import { useWallet } from './store/wallet'
 
 type View = 'home' | 'setup' | 'game'
@@ -61,7 +61,6 @@ export default function App() {
       return
     }
     dispatch({ type: 'buildBoard' })
-    playIntro()
   }
 
   let screen

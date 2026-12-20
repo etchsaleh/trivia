@@ -224,27 +224,35 @@ export function loadIntro() {
   return introBuf
 }
 
-/** The recorded "Yalla nil'ab" jingle, played as the board opens. Respects the sound setting. */
-export function playIntro() {
-  if (!enabled) return
+/** Whether sound can start without a tap (the browser's autoplay policy allows it). */
+export async function canAutoplay() {
+  const a = audio()
+  if (!a) return false
+  if (a.state !== 'running') await Promise.race([a.resume().catch(() => {}), new Promise((r) => setTimeout(r, 250))])
+  return a.state === 'running'
+}
+
+/** The recorded "Yalla nil'ab" jingle, played as the logo animates in. Resolves once it starts
+ *  (or false when sound is off or it cannot play), so the caller can start the animation with it. */
+export async function playIntro() {
+  if (!enabled) return false
   stopIntro()
   const a = audio()
-  if (!a) return
+  if (!a) return false
   const asked = performance.now()
-  void loadIntro().then((buf) => {
-    // Too late to feel like an intro (slow decode): skip rather than play over the game.
-    if (!buf || !enabled || performance.now() - asked > 2500) return
-    const src = a.createBufferSource()
-    const g = a.createGain()
-    g.gain.value = 0.9
-    src.buffer = buf
-    src.connect(g).connect(a.destination)
-    src.start()
-    intro = src
-    src.onended = () => {
-      if (intro === src) intro = null
-    }
-  })
+  const buf = await loadIntro()
+  if (!buf || !enabled || performance.now() - asked > 2500) return false
+  const src = a.createBufferSource()
+  const g = a.createGain()
+  g.gain.value = 0.9
+  src.buffer = buf
+  src.connect(g).connect(a.destination)
+  src.start()
+  intro = src
+  src.onended = () => {
+    if (intro === src) intro = null
+  }
+  return true
 }
 
 export function stopIntro() {
