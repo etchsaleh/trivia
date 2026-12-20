@@ -4,14 +4,15 @@ import { Confetti } from '../components/fx'
 import { Icon } from '../components/Icon'
 import { Picture } from '../components/Picture'
 import { POWER_ICONS } from '../components/powers'
-import { cardUrl, QR } from '../components/SecretCard'
+import { qrPayload, QR } from '../components/SecretCard'
 import { Sheet } from '../components/Sheet'
 import { teamColor, teamStyle } from '../components/teamColors'
 import { useCountdown } from '../components/useCountdown'
 import { awardValue, powerAvailable, swapCandidate, type Action } from '../game/logic'
 import { useI18n } from '../i18n'
 import { packById, questionById } from '../packs'
-import { sfx } from '../sound'
+import { playTune, sfx } from '../sound'
+import { TUNES } from '../tunes'
 import type { GameState, PowerId } from '../types'
 import { isPerformer } from '../types'
 import { CluesView, DrawPad, EmojiView, LinkView, OrderView, Peek, TuneView } from './kinds'
@@ -87,7 +88,7 @@ export function Question({ state, dispatch }: Props) {
 
   const performPrompt = performer ? t(`kindPrompt_${q.kind}` as 'kindPrompt_act') : ''
   const qrLink = useMemo(
-    () => (performer ? cardUrl({ lang, kind: q.kind, word: pick(q.a), taboo: q.taboo?.map(pick) }) : ''),
+    () => (performer ? qrPayload({ lang, kind: q.kind, word: pick(q.a), taboo: q.taboo?.map(pick) }) : ''),
     [performer, lang, q, pick],
   )
 
@@ -108,7 +109,9 @@ export function Question({ state, dispatch }: Props) {
 
   const award = (team: number) => {
     if (team >= 0) {
-      sfx.correct()
+      // Another team answered the turn team's question: that's a steal.
+      if (team !== state.turn && mode !== 'call') playTune(TUNES.havanagila)
+      else sfx.correct()
       setBurstColor([resolveVar(teamColor(team)), resolveVar('var(--paper)'), resolveVar('var(--accent)')])
       setBurst(Date.now())
       // Let the burst start before the view closes.

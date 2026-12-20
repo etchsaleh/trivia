@@ -1,7 +1,7 @@
 import type { GroupId, L, Pack } from '../types'
 import { TIERS } from '../types'
 import { emojiMovies, emojiProverbs } from './emoji'
-import { classical, nameTheTune } from './music'
+import { hitSongs, nameTheTune, screenThemes } from './music'
 import { blackWhiteFlags, countryShapes, dotOnTheMap, flagFragments, landmarks, minimalPosters, onTheMap } from './pictures'
 import { actIt, describeIt, drawIt } from './play'
 import { closest, inOrder, theLink, whoAmI } from './puzzles'
@@ -36,7 +36,8 @@ export const PACKS: Pack[] = [
   emojiProverbs,
   closest,
   inOrder,
-  classical,
+  hitSongs,
+  screenThemes,
   history,
   science,
   space,

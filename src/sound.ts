@@ -89,10 +89,24 @@ export function playTune(tune: Tune, limit = Infinity, onEnd?: () => void): Tune
     if (n.freq > 0) {
       const t0 = start + t
       const len = Math.min(dur, limit - t)
-      for (const [type, mult, gain] of [
-        ['triangle', 1, 0.22],
-        ['sine', 2, 0.06],
-      ] as const) {
+      const voice: readonly (readonly [OscillatorType, number, number])[] =
+        tune.voice === 'lead'
+          ? [
+              ['square', 1, 0.07],
+              ['triangle', 1, 0.16],
+              ['sine', 2, 0.04],
+            ]
+          : tune.voice === 'bass'
+            ? [
+                ['sawtooth', 1, 0.11],
+                ['triangle', 1, 0.24],
+                ['sine', 0.5, 0.12],
+              ]
+            : [
+                ['triangle', 1, 0.22],
+                ['sine', 2, 0.06],
+              ]
+      for (const [type, mult, gain] of voice) {
         const o = a.createOscillator()
         const g = a.createGain()
         o.type = type

@@ -1,5 +1,6 @@
 import qrcode from 'qrcode-generator'
 import { useMemo, useState } from 'react'
+import { BRAND } from '../brand/brand'
 import { Logo } from '../brand/Logo'
 import type { Kind, Lang } from '../types'
 import { Band } from './Band'
@@ -29,6 +30,27 @@ export function publicUrl(): string {
   if (env) return env
   return location.href.split('#')[0]
 }
+
+/**
+ * True when phones can open this app's address: a public https site (or
+ * VITE_PUBLIC_URL is set). Previews, local files and localhost are not.
+ */
+export function canLinkToCard(): boolean {
+  if (import.meta.env.VITE_PUBLIC_URL) return true
+  if (typeof location === 'undefined' || location.protocol !== 'https:') return false
+  return !/(^|\.)(claude\.ai|claudeusercontent\.com|localhost)$/.test(location.hostname)
+}
+
+/** The secret as plain text: any phone camera can read it, no website needed. */
+export function cardText(d: CardData): string {
+  const tx = CARD_TEXT[d.lang]
+  const lines = [`${BRAND.name[d.lang]} · ${tx.title}`, tx.prompt[d.kind] ?? '', '', `👉  ${d.word}  👈`]
+  if (d.taboo?.length) lines.push('', `${tx.banned}: ${d.taboo.join('، ')}`)
+  return lines.join('\n')
+}
+
+/** What the QR code on the main screen holds. */
+export const qrPayload = (d: CardData) => (canLinkToCard() ? cardUrl(d) : cardText(d))
 
 // Short keys keep the QR code small.
 export const cardUrl = (d: CardData) => `${publicUrl()}${PREFIX}${toB64(JSON.stringify({ l: d.lang, k: d.kind, w: d.word, x: d.taboo }))}`

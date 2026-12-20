@@ -23,22 +23,48 @@ export const nameTheTune = packQ(
   ],
 )
 
-export const classical = packQ(
+export const hitSongs = packQ(
   {
-    id: 'classical',
+    id: 'hit-songs',
     group: 'music',
     kind: 'tune',
-    hue: 290,
-    glyph: '🎻',
-    name: t('موسيقى كلاسيكية', 'Classical music'),
-    blurb: t('اسم القطعة والملحّن معًا', 'Name the piece and the composer'),
+    hue: 330,
+    glyph: '🎧',
+    name: t('أغاني مشهورة', 'Hit songs'),
+    blurb: t('اللحن الشهير بدون كلمات. ما الأغنية؟', 'The famous hook, no words. Which song?'),
   },
   [
-    { points: 200, tune: 'cancan', q: t('ما اسم هذه الرقصة الشهيرة؟', 'Name this famous dance'), a: t('رقصة الكان كان – أوفنباخ', 'Can-can (Galop infernal) – Offenbach') },
-    { points: 200, tune: 'fifth', q: t('من الملحّن؟', 'Who composed it?'), a: t('بيتهوفن (السيمفونية الخامسة)', 'Beethoven (Symphony No. 5)') },
-    { points: 400, tune: 'spring', q: t('القطعة والملحّن', 'Piece and composer'), a: t('الربيع (الفصول الأربعة) – فيفالدي', 'Spring (The Four Seasons) – Vivaldi') },
-    { points: 400, tune: 'nachtmusik', q: t('القطعة والملحّن', 'Piece and composer'), a: t('موسيقى ليلية صغيرة – موتسارت', 'Eine kleine Nachtmusik – Mozart') },
-    { points: 600, tune: 'morning', q: t('القطعة والملحّن', 'Piece and composer'), a: t('مزاج الصباح (بير جينت) – غريغ', 'Morning Mood (Peer Gynt) – Grieg') },
-    { points: 600, tune: 'mozart40', q: t('القطعة والملحّن', 'Piece and composer'), a: t('السيمفونية الأربعون – موتسارت', 'Symphony No. 40 – Mozart') },
+    { points: 200, tune: 'despacito', a: t('ديسباسيتو – لويس فونسي', 'Despacito – Luis Fonsi') },
+    { points: 200, tune: 'sevennation', a: t('Seven Nation Army – ذا وايت سترايبس', 'Seven Nation Army – The White Stripes') },
+    { points: 200, tune: 'bellaciao', a: t('بيلا تشاو', 'Bella Ciao') },
+    { points: 400, tune: 'shapeofyou', a: t('Shape of You – إد شيران', 'Shape of You – Ed Sheeran') },
+    { points: 400, tune: 'billiejean', a: t('Billie Jean – مايكل جاكسون', 'Billie Jean – Michael Jackson') },
+    { points: 400, tune: 'smoke', a: t('Smoke on the Water – ديب بيربل', 'Smoke on the Water – Deep Purple') },
+    { points: 600, tune: 'sweetchild', a: t("Sweet Child O' Mine – غانز آند روزز", "Sweet Child O' Mine – Guns N' Roses") },
+    { points: 600, tune: 'bitesdust', a: t('Another One Bites the Dust – كوين', 'Another One Bites the Dust – Queen') },
+    { points: 600, tune: 'nokia', a: t('نغمة نوكيا الشهيرة', 'The Nokia ringtone') },
+  ],
+)
+
+export const screenThemes = packQ(
+  {
+    id: 'screen-themes',
+    group: 'music',
+    kind: 'tune',
+    hue: 285,
+    glyph: '🎬',
+    name: t('موسيقى أفلام وألعاب', 'Film & game themes'),
+    blurb: t('من أي فيلم أو مسلسل أو لعبة؟', 'Which film, show or game?'),
+  },
+  [
+    { points: 200, tune: 'mario', a: t('سوبر ماريو', 'Super Mario') },
+    { points: 200, tune: 'pirates', a: t('قراصنة الكاريبي', 'Pirates of the Caribbean') },
+    { points: 200, tune: 'starwars', a: t('حرب النجوم', 'Star Wars') },
+    { points: 400, tune: 'mission', a: t('المهمة المستحيلة', 'Mission: Impossible') },
+    { points: 400, tune: 'hedwig', a: t('هاري بوتر', 'Harry Potter') },
+    { points: 400, tune: 'jaws', a: t('الفك المفترس (Jaws)', 'Jaws') },
+    { points: 600, tune: 'thrones', a: t('صراع العروش', 'Game of Thrones') },
+    { points: 600, tune: 'pinkpanther', a: t('النمر الوردي', 'The Pink Panther') },
+    { points: 600, tune: 'godfather', a: t('العرّاب', 'The Godfather') },
   ],
 )
