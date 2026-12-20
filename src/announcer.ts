@@ -9,16 +9,15 @@ const synth = () => (typeof window !== 'undefined' && 'speechSynthesis' in windo
 export const canSpeak = () => !!synth()
 
 /**
- * Hand-picked voices per language, in order of preference. Only these are offered when the
- * device has them (Samantha, Rishi and Daniel ship with Apple devices); other devices fall back
- * to their best voices so the announcer still works there.
+ * The only voices the announcer uses, in order of preference: Apple's Samantha, Daniel and Rishi.
+ * Arabic has none for now (device Arabic voices sound robotic), so Arabic games stay silent.
  */
 const PICKED: Record<Lang, string[]> = {
   en: ['Samantha', 'Daniel', 'Rishi'],
   ar: [],
 }
 
-/** Voices for a language, the hand-picked ones only when present. */
+/** The hand-picked voices this device has for a language (may be none). */
 export function voicesFor(lang: Lang): SpeechSynthesisVoice[] {
   const s = synth()
   if (!s) return []
@@ -27,10 +26,11 @@ export function voicesFor(lang: Lang): SpeechSynthesisVoice[] {
     .map((name) => all.filter((v) => v.name.toLowerCase().startsWith(name.toLowerCase())))
     // Prefer the Enhanced/Premium download of a voice when the device has it.
     .flatMap((group) => group.sort((a, b) => Number(/enhanced|premium/i.test(b.name)) - Number(/enhanced|premium/i.test(a.name))).slice(0, 1))
-  if (picked.length) return picked
-  const rank = (v: SpeechSynthesisVoice) => (/natural|neural|online|premium|enhanced/i.test(v.name) ? 0 : 1) + (v.localService ? 0.5 : 0)
-  return all.sort((a, b) => rank(a) - rank(b))
+  return picked
 }
+
+/** Whether the announcer can speak this language on this device. */
+export const hasVoice = (lang: Lang) => voicesFor(lang).length > 0
 
 /** Voices load late in some browsers: call back when the list changes. */
 export function onVoicesChanged(cb: () => void) {
@@ -50,8 +50,9 @@ export function speak(text: string, lang: Lang, voiceURI?: string) {
     const u = new SpeechSynthesisUtterance(text.replace(/[«»"“”]/g, ''))
     const voices = voicesFor(lang)
     const v = voices.find((x) => x.voiceURI === voiceURI) ?? voices[0]
-    if (v) u.voice = v
-    u.lang = v?.lang ?? (lang === 'ar' ? 'ar-SA' : 'en-GB')
+    if (!v) return
+    u.voice = v
+    u.lang = v.lang
     u.rate = lang === 'ar' ? 0.95 : 1
     s.speak(u)
   } catch {

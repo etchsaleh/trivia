@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { canSpeak, hush, speak } from '../announcer'
+import { hasVoice, hush, speak } from '../announcer'
 import { Band } from '../components/Band'
 import { Confetti } from '../components/fx'
 import { Icon } from '../components/Icon'
@@ -322,7 +322,7 @@ export function Question({ state, dispatch }: Props) {
                 <button className="iconbtn" onClick={timer.restart} aria-label={t('restartTimer')}>
                   <Icon name="restart" size={18} />
                 </button>
-                {spoken && canSpeak() && (
+                {spoken && announce && hasVoice(lang) && (
                   <button className="iconbtn" onClick={() => say(spoken)} aria-label={t('readAloud')} title={t('readAloud')}>
                     <Icon name="speaker" size={18} />
                   </button>
