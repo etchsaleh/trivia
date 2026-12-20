@@ -73,7 +73,7 @@ export interface Question {
   video?: string
 }
 
-export type GroupId = 'general' | 'play' | 'music' | 'screen' | 'sport' | 'world' | 'gulf' | 'science' | 'puzzles'
+export type GroupId = 'general' | 'play' | 'music' | 'screen' | 'sport' | 'world' | 'gulf' | 'egypt' | 'science' | 'puzzles'
 
 export interface Pack {
   id: string

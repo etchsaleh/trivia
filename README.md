@@ -19,7 +19,7 @@ A team trivia party game for one shared screen: a phone passed around, a tablet,
 | `link` | Four cards; name what connects them |
 | `clues` | Who am I? Three first-person clues, shown together |
 | `emoji` | Emoji rebus: guess the film or saying |
-| `tune` | A public-domain melody synthesized in the browser (no recordings, nothing to license) |
+| `tune` | A song or theme hook synthesized in the browser from notes in `src/tunes.ts` (no audio files) |
 | `order` | Put four items in the right order |
 | `closest` | Each team writes a number; nearest wins |
 | `act` / `draw` / `describe` | The performer scans a QR code and the secret appears on their own phone (no account, no server: the word travels inside the link). No phone? Show it on the main screen with press-and-hold |
