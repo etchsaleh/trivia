@@ -1,0 +1,122 @@
+{
+ "einstein": {
+  "author": "Oren Jack Turner",
+  "file": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg",
+  "license": "Public domain"
+ },
+ "golfball": {
+  "author": "Lotus Head from Johannesburg, Gauteng, South Africa",
+  "file": "https://commons.wikimedia.org/wiki/File:Golfball.jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ "jackiechan": {
+  "author": "Segolene Liger",
+  "file": "https://commons.wikimedia.org/wiki/File:Jackie_Chan_(3x4_cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "jobs": {
+  "author": "Matthew Yohe",
+  "file": "https://commons.wikimedia.org/wiki/File:Steve_Jobs_Headshot_2010_(cropped_6).jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ "kiwi": {
+  "author": "Crowhurst  et al.",
+  "file": "https://commons.wikimedia.org/wiki/File:Actinidia_fruits.jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ "kiwiplant": {
+  "author": "Crowhurst  et al.",
+  "file": "https://commons.wikimedia.org/wiki/File:Actinidia_fruits.jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ "malala": {
+  "author": "Jonathan Mazin",
+  "file": "https://commons.wikimedia.org/wiki/File:Malala_at_the_2026_Nobel_Peace_Prize_Ceremony_(cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "mercury": {
+  "author": "Carl Lender",
+  "file": "https://commons.wikimedia.org/wiki/File:Freddie_Mercury_performing_in_New_Haven,_CT,_November_1977.jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ "messi": {
+  "author": "Bryan Berlin",
+  "file": "https://commons.wikimedia.org/wiki/File:Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "mrbean": {
+  "author": "Eva Rinaldi",
+  "file": "https://commons.wikimedia.org/wiki/File:Rowan_Atkinson,_2011.jpg",
+  "license": "CC BY-SA 2.0"
+ },
+ "neymar": {
+  "author": "Bryan Berlin",
+  "file": "https://commons.wikimedia.org/wiki/File:Neymar_Junior_Brazil_V_Morocco_13_June_2026-40.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "oprah": {
+  "author": "US Embassy  South Africa",
+  "file": "https://commons.wikimedia.org/wiki/File:Oprah_Winfrey_2016.jpg",
+  "license": "Public domain"
+ },
+ "peacock": {
+  "author": "Kandukuru Nagarjun from Bangalore, India",
+  "file": "https://commons.wikimedia.org/wiki/File:Peacock_on_tree_(52077240794).jpg",
+  "license": "CC BY 2.0"
+ },
+ "pineapple": {
+  "author": "Suniltg at Malayalam Wikipedia",
+  "file": "https://commons.wikimedia.org/wiki/File:%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg",
+  "license": "CC BY 3.0"
+ },
+ "pomegranate": {
+  "author": "Augustus Binu : flickr",
+  "file": "https://commons.wikimedia.org/wiki/File:Pomegranate_Juice_(2019).jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ "ronaldo": {
+  "author": "Bryan Berlin",
+  "file": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "salah": {
+  "author": "Bryan Berlin",
+  "file": "https://commons.wikimedia.org/wiki/File:Mohamed_Salah_Argentina_v_Egypt_7_July_2026-163_(cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "shakira": {
+  "author": "Junta de Andalucía",
+  "file": "https://commons.wikimedia.org/wiki/File:2023-11-16_Gala_de_los_Latin_Grammy,_03_(cropped)02.jpg",
+  "license": "CC BY-SA 2.0"
+ },
+ "strawberry": {
+  "author": "Ivar Leidus",
+  "file": "https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "tesla": {
+  "author": "Napoleon Sarony",
+  "file": "https://commons.wikimedia.org/wiki/File:Tesla_circa_1890.jpeg",
+  "license": "Public domain"
+ },
+ "ummkulthum": {
+  "author": "Production company",
+  "file": "https://commons.wikimedia.org/wiki/File:Umm_Kulthum_as_Fatimah.jpg",
+  "license": "Public domain"
+ },
+ "zaha": {
+  "author": "Columbia GSAPP",
+  "file": "https://commons.wikimedia.org/wiki/File:Zaha_Hadid_-_Presentation_%27What_is_new%3F%27_(cropped)_(cropped).jpg",
+  "license": "CC BY 2.0"
+ },
+ "zebra": {
+  "author": "Muhammad Mahdi Karim",
+  "file": "https://commons.wikimedia.org/wiki/File:Plains_Zebra_Equus_quagga_cropped.jpg",
+  "license": "GFDL 1.2"
+ },
+ "zidane": {
+  "author": "Hadi Abyar",
+  "file": "https://commons.wikimedia.org/wiki/File:Zinedine_Zidane_by_Tasnim_03.jpg",
+  "license": "CC BY 4.0"
+ }
+}
