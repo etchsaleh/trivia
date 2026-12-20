@@ -135,6 +135,23 @@ export interface Settings {
   performSeconds: number
   sound: boolean
   finalRound: boolean
+  /** Read questions and answers aloud with the device's speech voices. */
+  announcer: boolean
+  /** Chosen speech voice (voiceURI) per language; empty for the default. */
+  voices: { ar?: string; en?: string }
+}
+
+/** One awarded question, kept for the end-of-game recap. */
+export interface Play {
+  cell: number
+  /** Team whose turn it was. */
+  turn: number
+  /** Team that scored, -1 for nobody. */
+  team: number
+  pts: number
+  steal: boolean
+  /** Every team's score right after this question. */
+  scores: number[]
 }
 
 export type Phase = 'setup' | 'draft' | 'pick' | 'board' | 'final' | 'over'
@@ -150,4 +167,6 @@ export interface GameState {
   settings: Settings
   /** Set when a game credit was spent on this game. */
   paid: boolean
+  /** What happened on each question, in order (older saves may lack it). */
+  log?: Play[]
 }

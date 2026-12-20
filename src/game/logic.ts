@@ -15,6 +15,8 @@ export const DEFAULT_SETTINGS: Settings = {
   performSeconds: 60,
   sound: true,
   finalRound: true,
+  announcer: false,
+  voices: {},
 }
 
 export const DEFAULT_POWERS: PowerId[] = ['call', 'twice', 'pit']
@@ -36,6 +38,7 @@ export const initialState = (settings: Settings = DEFAULT_SETTINGS): GameState =
   final: null,
   settings,
   paid: false,
+  log: [],
 })
 
 export type Action =
@@ -277,7 +280,10 @@ export function reducer(s: GameState, a: Action): GameState {
       const cells = s.cells.map((c, i) => (i === act.cell ? { ...c, result: a.team } : c))
       markUsed(cell.questionId)
       const done = cells.every((c) => c.result !== null)
-      const next: GameState = { ...s, teams, cells, active: null, turn: (s.turn + 1) % s.teams.length }
+      const q = questionById(cell.questionId)
+      const steal = a.team >= 0 && a.team !== s.turn && q?.kind !== 'closest'
+      const log = [...(s.log ?? []), { cell: act.cell, turn: s.turn, team: a.team, pts, steal, scores: teams.map((t) => t.score) }]
+      const next: GameState = { ...s, teams, cells, log, active: null, turn: (s.turn + 1) % s.teams.length }
       return done ? reducer(next, { type: 'end' }) : next
     }
 

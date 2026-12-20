@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { canSpeak, hush, speak } from '../announcer'
 import { Band } from '../components/Band'
 import { Confetti } from '../components/fx'
 import { Icon } from '../components/Icon'
@@ -255,6 +256,21 @@ export function Question({ state, dispatch }: Props) {
     )
   }
 
+  // Announcer: read the question when it opens and the answer when it is shown.
+  const spoken = performer ? '' : q.q ? pick(q.q) : q.kind === 'picture' ? picturePrompt : ''
+  const voice = state.settings.voices?.[lang]
+  const say = (text: string) => speak(text, lang, voice)
+  const announce = state.settings.announcer
+  useEffect(() => {
+    if (!announce || stage !== 'ask' || !spoken) return
+    const id = setTimeout(() => say(spoken), cell.golden ? 1800 : 350)
+    return () => clearTimeout(id)
+  }, [announce, stage === 'ask', spoken])
+  useEffect(() => {
+    if (announce && revealed && q.kind !== 'order') say(`${t('answer')}: ${pick(q.a)}`)
+  }, [announce, revealed])
+  useEffect(() => () => hush(), [])
+
   return (
     <div className={`qv stage-${stage} kind-${q.kind} ${cell.golden ? 'is-golden' : ''}`} role="dialog" aria-modal="true" aria-label={pick(pack.name)}>
       <header className="qv__head">
@@ -306,6 +322,11 @@ export function Question({ state, dispatch }: Props) {
                 <button className="iconbtn" onClick={timer.restart} aria-label={t('restartTimer')}>
                   <Icon name="restart" size={18} />
                 </button>
+                {spoken && canSpeak() && (
+                  <button className="iconbtn" onClick={() => say(spoken)} aria-label={t('readAloud')} title={t('readAloud')}>
+                    <Icon name="speaker" size={18} />
+                  </button>
+                )}
               </div>
             </section>
           )}
