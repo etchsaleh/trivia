@@ -9,7 +9,7 @@ import { teamColor, teamStyle } from '../components/teamColors'
 import { PER_TIER, type Action } from '../game/logic'
 import { useI18n } from '../i18n'
 import { packById } from '../packs'
-import { sfx } from '../sound'
+import { sfx, stopIntro } from '../sound'
 import type { GameState } from '../types'
 import { TIERS } from '../types'
 import { Question } from './Question'
@@ -43,6 +43,7 @@ export function Board({ state, dispatch, undo, canUndo, onQuit }: Props) {
 
   /** Open a question, zooming from the tile where the browser supports view transitions. */
   const open = (cell: number, el: HTMLElement) => {
+    stopIntro()
     sfx.open()
     const go = () => dispatch({ type: 'open', cell })
     const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }

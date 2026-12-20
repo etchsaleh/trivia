@@ -1,4 +1,5 @@
 import { parseLine, type Tune } from './tunes'
+import introUrl from './assets/audio/intro.mp3'
 
 /** Tiny synthesized sound effects and the tune player: no audio files to load. */
 let ctx: AudioContext | null = null
@@ -195,4 +196,20 @@ export function playTune(tune: Tune, limit = Infinity, onEnd?: () => void): Tune
       })
     },
   }
+}
+
+let intro: HTMLAudioElement | null = null
+
+/** The recorded "Yalla nil'ab" jingle, played as the board opens. Respects the sound setting. */
+export function playIntro() {
+  if (!enabled) return
+  stopIntro()
+  intro = new Audio(introUrl)
+  intro.volume = 0.9
+  void intro.play().catch(() => {})
+}
+
+export function stopIntro() {
+  intro?.pause()
+  intro = null
 }
