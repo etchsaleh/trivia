@@ -20,7 +20,7 @@ interface Props {
 /** The intro (jingle with the logo) runs once per visit to the site, when it first opens. */
 let introShown = false
 /** When "يلا نلعب" is sung in the jingle (seconds from its start): the tagline lands on each word. */
-const SUNG_AT = [3.85, 4.25]
+const SUNG_AT = [3.75, 4.15]
 /** Pop at `at`, then bob once it has landed (the second word a beat behind the first). */
 const delays = (at: number, i: number) => `${at}s, ${at + 0.75 + i * 0.4}s`
 
