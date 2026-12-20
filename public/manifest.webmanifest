@@ -1,0 +1,12 @@
+{
+  "name": "Majlis · مجلس",
+  "short_name": "Majlis",
+  "description": "A team trivia game for one shared screen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a1c4a",
+  "theme_color": "#1a1c4a",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
