@@ -379,25 +379,25 @@ ul {
   gap: 0.75rem;
 }
 
-/* Secondary actions stay quiet so New game owns the screen. */
+/* Secondary actions stay smaller so New game / Resume own the screen. */
 .home__links {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
+  gap: 0.5rem 1rem;
+  margin-top: 0.25rem;
 }
 
 .home__links .btn--link {
   color: var(--text-dim);
 }
 
-.home__dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--text-dim);
-  opacity: 0.6;
+.home__store {
+  min-height: 44px;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  font-size: var(--fs-1);
 }
 
 /* A soft stage light behind the logo, across the whole screen. */
