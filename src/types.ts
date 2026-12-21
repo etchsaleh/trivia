@@ -36,7 +36,7 @@ export type Art =
   | { shape: string } // id in src/art/shapes.ts (country outline)
   | { map: string; hi?: string; dot?: [lon: number, lat: number] } // region in src/art/maps.ts; highlight a country (Natural Earth name) or drop a pin
   | { landmark: string } // id in src/art/landmarks.tsx (original silhouette)
-  | { src: string } // your own image file (e.g. in public/q/), licensed or original
+  | { src: string; ratio?: number; contain?: boolean } // your own image file (imported or in public/); ratio = width / height; contain = whole image on a light card (logos)
 
 /**
  * Which part of a picture is visible before the answer.

@@ -2873,6 +2873,13 @@ ul {
   object-fit: cover;
 }
 
+/* Logos: the whole mark on a light card. */
+.art--contain {
+  object-fit: contain;
+  padding: 12%;
+  background: #fff;
+}
+
 /* Country outlines float on their own, no frame. */
 .picture--shape {
   background: none;

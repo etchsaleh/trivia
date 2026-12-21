@@ -18,6 +18,7 @@ function aspect(art: Art): number {
     const s = SHAPES[art.shape]
     return s ? Math.max(0.5, Math.min(2, s.box[2] / s.box[3])) : 1
   }
+  if ('src' in art && art.ratio) return art.ratio
   return 4 / 3
 }
 
@@ -51,7 +52,7 @@ function ArtView({ art }: { art: Art }) {
       </svg>
     )
   }
-  return <img className="art art--img" src={art.src} alt="" draggable={false} />
+  return <img className={`art art--img ${art.contain ? 'art--contain' : ''}`} src={art.src} alt="" draggable={false} />
 }
 
 /** A regional map: every country drawn, one highlighted, or a pin at [lon, lat]. */

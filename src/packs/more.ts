@@ -97,34 +97,3 @@ export const didYouKnow = pack(
     [600, 'خرافة شائعة تقول إن سور الصين العظيم يُرى بالعين المجردة من مكان ما. من أين؟', 'A popular myth says the Great Wall of China can be seen with the naked eye from where?', 'من القمر (وهذا غير صحيح)', 'From the Moon (it can\'t)'],
   ],
 )
-
-export const logos = pack(
-  {
-    id: 'logos',
-    group: 'general',
-    hue: 330,
-    glyph: '🏷️',
-    name: { ar: 'خمّن الشعار', en: 'Guess the logo' },
-    blurb: { ar: 'نصف الشعار… والماركة عليك', en: 'We describe the logo, you name the brand' },
-  },
-  [
-    [200, 'شعارها تفاحة مقضومة. ما الماركة؟', 'Its logo is an apple with a bite taken out. Which brand?', 'أبل', 'Apple'],
-    [200, 'شعارها حرف M أصفر على شكل قوسين. ما الماركة؟', 'Its logo is a yellow M made of two arches. Which brand?', 'ماكدونالدز', "McDonald's"],
-    [200, 'شعارها علامة «صح» منحنية. ما الماركة؟', 'Its logo is a curved tick, the "swoosh". Which brand?', 'نايكي', 'Nike'],
-    [200, 'شعارها حورية بحر خضراء بذيلين. ما الماركة؟', 'Its logo is a green mermaid with two tails. Which brand?', 'ستاربكس', 'Starbucks'],
-    [200, 'شعارها صدفة بحرية صفراء وحمراء. ما الماركة؟', 'Its logo is a yellow and red seashell. Which brand?', 'شل', 'Shell'],
-    [200, 'شعارها شبح أبيض على خلفية صفراء. ما التطبيق؟', 'Its logo is a white ghost on a yellow background. Which app?', 'سناب شات', 'Snapchat'],
-    [400, 'شعارها ثلاثة خطوط متوازية. ما الماركة؟', 'Its logo is three parallel stripes. Which brand?', 'أديداس', 'Adidas'],
-    [400, 'شعارها دائرة مقسومة بموجة إلى أحمر وأبيض وأزرق. ما الماركة؟', 'Its logo is a circle split by a wave into red, white and blue. Which brand?', 'بيبسي', 'Pepsi'],
-    [400, 'شعارها قطّ بري كبير يقفز. ما الماركة؟', 'Its logo is a big cat in mid-leap. Which brand?', 'بوما', 'Puma'],
-    [400, 'شعارها تمساح أخضر صغير على القمصان. ما الماركة؟', 'Its logo is a small green crocodile on shirts. Which brand?', 'لاكوست', 'Lacoste'],
-    [400, 'تحت اسمها سهم يشبه الابتسامة يمتد من حرف A إلى حرف Z. ما الماركة؟', 'Under its name, a smile-shaped arrow runs from the A to the Z. Which brand?', 'أمازون', 'Amazon'],
-    [400, 'شعارها كاميرا مرسومة بخطوط داخل مربع بتدرج وردي وبرتقالي وبنفسجي. ما التطبيق؟', 'Its logo is an outlined camera in a pink, orange and purple gradient square. Which app?', 'إنستغرام', 'Instagram'],
-    [600, 'في شعارها دبّ مختبئ داخل جبل. ما الماركة؟', 'Its logo has a bear hidden inside a mountain. Which brand?', 'توبليرون', 'Toblerone'],
-    [600, 'في شعارها سهم مخفي في الفراغ بين حرفين. ما الماركة؟', 'Its logo hides an arrow in the gap between two letters. Which brand?', 'فيديكس (بين E وx)', 'FedEx (between the E and the x)'],
-    [600, 'شعارها وجه رجل عجوز بلحية صغيرة وربطة عنق على شكل فراشة. ما الماركة؟', 'Its logo is the face of an old man with a goatee and a bow tie. Which brand?', 'كنتاكي (KFC)', 'KFC'],
-    [600, 'شعارها تاج ذهبي بخمسة رؤوس. ما الماركة؟', 'Its logo is a golden crown with five points. Which brand?', 'رولكس', 'Rolex'],
-    [600, 'شعارها حرفا C متشابكان، ظهرًا لظهر. ما الماركة؟', 'Its logo is two interlocking letter Cs, back to back. Which brand?', 'شانيل', 'Chanel'],
-    [600, 'شعارها ثوران أحمران يتناطحان أمام شمس صفراء. ما الماركة؟', 'Its logo is two red bulls charging at each other in front of a yellow sun. Which brand?', 'ريد بُل', 'Red Bull'],
-  ],
-)
