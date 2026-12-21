@@ -1,63 +1,213 @@
 {
- "einstein": {
-  "author": "Oren Jack Turner",
-  "file": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg",
+ "abdelhalim": {
+  "author": "Crimson2022 Alfred",
+  "file": "https://commons.wikimedia.org/wiki/File:Abdel_Halim_Hafez.jpg",
   "license": "Public domain"
+ },
+ "adele": {
+  "author": "Marc E.",
+  "file": "https://commons.wikimedia.org/wiki/File:Adele_2016.jpg",
+  "license": "CC BY 2.0"
+ },
+ "adelemam": {
+  "author": "daly3d abd",
+  "file": "https://commons.wikimedia.org/wiki/File:Adel_Imam_2009.jpg",
+  "license": "CC BY 2.0"
+ },
+ "ajram": {
+  "author": "Diana Farroukh",
+  "file": "https://commons.wikimedia.org/wiki/File:Nancy_Ajram_signing_ceremony.jpg",
+  "license": "CC BY 2.0"
+ },
+ "aldawsari": {
+  "author": "Unknown authorUnknown author",
+  "file": "https://commons.wikimedia.org/wiki/File:Salem_Al-Dawsari_(Saudi_Arabia_v_Uruguay,_June_2026)_(cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "amrdiab": {
+  "author": "Kareem Nour",
+  "file": "https://commons.wikimedia.org/wiki/File:Amr_Abdul_Baset_Diab.jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ "attenborough": {
+  "author": "https://www.flickr.com/photos/ukgov/",
+  "file": "https://commons.wikimedia.org/wiki/File:David_Attenborough_in_2025.jpg",
+  "license": "OGL 3"
+ },
+ "bezos": {
+  "author": "SECWAR",
+  "file": "https://commons.wikimedia.org/wiki/File:260202-D-PM193-2205_SECWAR_Arsenal_of_Freedom_Tour_-_Florida_(3x4_cropped_on_Bezos_and_rotated).jpg",
+  "license": "Public domain"
+ },
+ "biles": {
+  "author": "Ocoudis",
+  "file": "https://commons.wikimedia.org/wiki/File:Simone_Biles_National_Team_2024.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "bounou": {
+  "author": "Bryan Berlin",
+  "file": "https://commons.wikimedia.org/wiki/File:Yassine_Bounou_Brazil_V_Morocco_13_June_2026-169.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "chalamet": {
+  "author": "Harald Krichel",
+  "file": "https://commons.wikimedia.org/wiki/File:Timoth%C3%A9e_Chalamet-63482_(cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "chameleon": {
+  "author": "Rod Waddington",
+  "file": "https://commons.wikimedia.org/wiki/File:Panther_Chameleon_738367_(cropped).jpg",
+  "license": "CC BY-SA 2.0"
+ },
+ "cillian": {
+  "author": "Netflix",
+  "file": "https://commons.wikimedia.org/wiki/File:Cillian_Murphy_at_the_London_premier_of_Steve_in_September_2025_(cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "djokovic": {
+  "author": "Andymiah",
+  "file": "https://commons.wikimedia.org/wiki/File:Novak_Djokovic_Paris_2024_Olympic_Games_(cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "dualipa": {
+  "author": "Harald Krichel",
+  "file": "https://commons.wikimedia.org/wiki/File:Dua_Lipa-69798_(cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "eilish": {
+  "author": "Raph_PH",
+  "file": "https://commons.wikimedia.org/wiki/File:BillieEilishO2140725-39_-_54665577407_(cropped).jpg",
+  "license": "CC BY 4.0"
+ },
+ "elissa": {
+  "author": "listenarabic.com",
+  "file": "https://commons.wikimedia.org/wiki/File:Elissa_-_August_24,_2012_(2).jpg",
+  "license": "CC BY 3.0"
+ },
+ "fairuz": {
+  "author": "photographer unknown, published by AP",
+  "file": "https://commons.wikimedia.org/wiki/File:Fairuz_1971.jpg",
+  "license": "Public domain"
+ },
+ "farid": {
+  "author": "Cyrus243",
+  "file": "https://commons.wikimedia.org/wiki/File:6464hoss.jpg",
+  "license": "Public domain"
+ },
+ "fatenhamama": {
+  "author": "Unknown authorUnknown author",
+  "file": "https://commons.wikimedia.org/wiki/File:Faten_Hamama_actress.jpg",
+  "license": "Public domain"
+ },
+ "gaga": {
+  "author": "Carlos M. Vazquez II",
+  "file": "https://commons.wikimedia.org/wiki/File:Lady_Gaga_at_Joe_Biden%27s_inauguration_(cropped_5).jpg",
+  "license": "CC BY 2.0"
+ },
+ "giraffe": {
+  "author": "Muhammad Mahdi Karim Facebook\n\n\n\n\n\nThe making of this document was supported by Wikimedia CH. (Submit your project!)\nFor all the files concerned, please see the category Supported by Wikimedia CH.\n\n\nالعربية ∙ বাংলা ∙ čeština ∙ Deutsch ∙ English ∙ Esperanto ∙ español ∙ français ∙ galego ∙ हिन्दी ∙ magyar ∙ italiano ∙ 日本語 ∙ македонски ∙ Nederlands ∙ português do Brasil ∙ rumantsch ∙ русский ∙ sicilianu ∙ slovenščina ∙ தமிழ் ∙ українська ∙ 中文 ∙ +/−",
+  "file": "https://commons.wikimedia.org/wiki/File:Giraffe_Mikumi_National_Park.jpg",
+  "license": "GFDL 1.2"
  },
  "golfball": {
   "author": "Lotus Head from Johannesburg, Gauteng, South Africa",
   "file": "https://commons.wikimedia.org/wiki/File:Golfball.jpg",
   "license": "CC BY-SA 3.0"
  },
- "jackiechan": {
-  "author": "Segolene Liger",
-  "file": "https://commons.wikimedia.org/wiki/File:Jackie_Chan_(3x4_cropped).jpg",
-  "license": "CC BY-SA 4.0"
+ "haaland": {
+  "author": "Jahrenvisuals",
+  "file": "https://commons.wikimedia.org/wiki/File:Erling_Braut_Haaland_Norway.jpg",
+  "license": "CC BY 4.0"
  },
- "jobs": {
-  "author": "Matthew Yohe",
-  "file": "https://commons.wikimedia.org/wiki/File:Steve_Jobs_Headshot_2010_(cropped_6).jpg",
-  "license": "CC BY-SA 3.0"
- },
- "kiwi": {
-  "author": "Crowhurst  et al.",
-  "file": "https://commons.wikimedia.org/wiki/File:Actinidia_fruits.jpg",
-  "license": "CC BY-SA 3.0"
- },
- "kiwiplant": {
-  "author": "Crowhurst  et al.",
-  "file": "https://commons.wikimedia.org/wiki/File:Actinidia_fruits.jpg",
-  "license": "CC BY-SA 3.0"
- },
- "malala": {
-  "author": "Jonathan Mazin",
-  "file": "https://commons.wikimedia.org/wiki/File:Malala_at_the_2026_Nobel_Peace_Prize_Ceremony_(cropped).jpg",
-  "license": "CC BY-SA 4.0"
- },
- "mercury": {
-  "author": "Carl Lender",
-  "file": "https://commons.wikimedia.org/wiki/File:Freddie_Mercury_performing_in_New_Haven,_CT,_November_1977.jpg",
-  "license": "CC BY-SA 3.0"
- },
- "messi": {
+ "hakimi": {
   "author": "Bryan Berlin",
-  "file": "https://commons.wikimedia.org/wiki/File:Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Achraf_Hakimi_Morocco_v_Norway_7_June_2026-32.jpg",
   "license": "CC BY-SA 4.0"
  },
- "mrbean": {
-  "author": "Eva Rinaldi",
-  "file": "https://commons.wikimedia.org/wiki/File:Rowan_Atkinson,_2011.jpg",
-  "license": "CC BY-SA 2.0"
+ "hamilton": {
+  "author": "Picture by Lauren Hurley / No 10 Downing Street",
+  "file": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_(54566928382)_(cropped).jpg",
+  "license": "OGL 3"
  },
- "neymar": {
-  "author": "Bryan Berlin",
-  "file": "https://commons.wikimedia.org/wiki/File:Neymar_Junior_Brazil_V_Morocco_13_June_2026-40.jpg",
+ "helmy": {
+  "author": "ElFagr News",
+  "file": "https://commons.wikimedia.org/wiki/File:Ahmed_Helmy_in_Sawiris_2018.jpg",
+  "license": "CC BY 3.0"
+ },
+ "jabeur": {
+  "author": "Hameltion",
+  "file": "https://commons.wikimedia.org/wiki/File:Ons_Jabeur_(2024_DC_Open)_08_(cropped).jpg",
   "license": "CC BY-SA 4.0"
  },
- "oprah": {
-  "author": "US Embassy  South Africa",
-  "file": "https://commons.wikimedia.org/wiki/File:Oprah_Winfrey_2016.jpg",
+ "kadim": {
+  "author": "Khalidalbusaidi",
+  "file": "https://commons.wikimedia.org/wiki/File:Kadim_Al_Sahir_-_Photo_Khalid_Al-Busaidi.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "keanu": {
+  "author": "Gabriel Hutchinson",
+  "file": "https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02_(Cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "khabib": {
+  "author": "Airotcivss",
+  "file": "https://commons.wikimedia.org/wiki/File:Khabib_nurmagomedov.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "mahfouz": {
+  "author": "Unknown authorUnknown author",
+  "file": "https://commons.wikimedia.org/wiki/File:Naguib_Mahfouz_HR.jpg",
   "license": "Public domain"
+ },
+ "mahrez": {
+  "author": "Jeanpierrekepseu",
+  "file": "https://commons.wikimedia.org/wiki/File:Mahrez_2021.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "malek": {
+  "author": "Harald Krichel",
+  "file": "https://commons.wikimedia.org/wiki/File:Rami_Malek_at_the_2026_Cannes_Film_Festival-69448.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "menamassoud": {
+  "author": "Daniel Benavides from Austin, TX",
+  "file": "https://commons.wikimedia.org/wiki/File:Run_This_Town_cast_-_Mena_Massoud_(33463322988).jpg",
+  "license": "CC BY 2.0"
+ },
+ "modric": {
+  "author": "Bryan Berlin",
+  "file": "https://commons.wikimedia.org/wiki/File:Luka_Modric_Croatia_v_Portugal_2_July_2026-055.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "mofarah": {
+  "author": "Katie Chan",
+  "file": "https://commons.wikimedia.org/wiki/File:2023_London_Marathon_-_Sir_Mo_Farah_(2)_(cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "mounir": {
+  "author": "Euku",
+  "file": "https://commons.wikimedia.org/wiki/File:Mohamed_Mounir,_b.jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ "nadal": {
+  "author": "Barcex",
+  "file": "https://commons.wikimedia.org/wiki/File:Rafael_Nadal_en_2024_(cropped).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "omarabdulrahman": {
+  "author": "Ali Khodaei",
+  "file": "https://commons.wikimedia.org/wiki/File:Omar_Abdulrahman_-_Zob_Ahan_vs._Al-Ain.jpg",
+  "license": "CC BY 4.0"
+ },
+ "owl": {
+  "author": "Charles J. Sharp",
+  "file": "https://commons.wikimedia.org/wiki/File:American_Barn_Owl_(Tyto_furcata_guatemalae),_Orange_Walk.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "pascal": {
+  "author": "Bryan Berlin",
+  "file": "https://commons.wikimedia.org/wiki/File:Pedro_Pascal_at_the_2026_New_York_Film_Festival-042.jpg",
+  "license": "CC BY-SA 4.0"
  },
  "peacock": {
   "author": "Kandukuru Nagarjun from Bangalore, India",
@@ -69,40 +219,100 @@
   "file": "https://commons.wikimedia.org/wiki/File:%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg",
   "license": "CC BY 3.0"
  },
+ "pitaya": {
+  "author": "SMasters",
+  "file": "https://commons.wikimedia.org/wiki/File:Pitaya_cross_section_ed2.jpg",
+  "license": "CC BY-SA 3.0"
+ },
  "pomegranate": {
   "author": "Augustus Binu : flickr",
   "file": "https://commons.wikimedia.org/wiki/File:Pomegranate_Juice_(2019).jpg",
   "license": "CC BY-SA 3.0"
  },
- "ronaldo": {
-  "author": "Bryan Berlin",
-  "file": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg",
+ "pugh": {
+  "author": "Marlene Landu",
+  "file": "https://commons.wikimedia.org/wiki/File:Florence_Pugh_2026.jpg",
   "license": "CC BY-SA 4.0"
  },
- "salah": {
-  "author": "Bryan Berlin",
-  "file": "https://commons.wikimedia.org/wiki/File:Mohamed_Salah_Argentina_v_Egypt_7_July_2026-163_(cropped).jpg",
+ "rachidtaha": {
+  "author": "Unknown authorUnknown author",
+  "file": "https://commons.wikimedia.org/wiki/File:Rachid_Taha.jpg",
+  "license": "CC BY-SA 2.5"
+ },
+ "ramsay": {
+  "author": "Dave Pullig",
+  "file": "https://commons.wikimedia.org/wiki/File:Gordon_Ramsay_(3x4_cropped).jpg",
+  "license": "CC BY 2.0"
+ },
+ "ramyyoussef": {
+  "author": "PhilipRomanoPhoto",
+  "file": "https://commons.wikimedia.org/wiki/File:RamyYoussef-byPhilipRomano.jpg",
   "license": "CC BY-SA 4.0"
  },
- "shakira": {
-  "author": "Junta de Andalucía",
-  "file": "https://commons.wikimedia.org/wiki/File:2023-11-16_Gala_de_los_Latin_Grammy,_03_(cropped)02.jpg",
-  "license": "CC BY-SA 2.0"
+ "romanesco": {
+  "author": "Ivar Leidus",
+  "file": "https://commons.wikimedia.org/wiki/File:Romanesco_broccoli_(Brassica_oleracea).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "rowling": {
+  "author": "Daniel Ogren",
+  "file": "https://commons.wikimedia.org/wiki/File:J._K._Rowling_2010.jpg",
+  "license": "CC BY 2.0"
+ },
+ "rubik": {
+  "author": "Mike Gonzalez (TheCoffee)",
+  "file": "https://commons.wikimedia.org/wiki/File:Rubiks_cube_solved.jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ "sheeran": {
+  "author": "Number 10",
+  "file": "https://commons.wikimedia.org/wiki/File:Ed_Sheeran_2022_(3x4_crop).jpg",
+  "license": "CC BY 2.0"
+ },
+ "soad": {
+  "author": "Egyptian Production Film Company photographer (The Production Company Sout El Fen ... صوت الفن) IMDb",
+  "file": "https://commons.wikimedia.org/wiki/File:Suad_Husni.jpg",
+  "license": "Public domain"
  },
  "strawberry": {
   "author": "Ivar Leidus",
   "file": "https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg",
   "license": "CC BY-SA 4.0"
  },
+ "sunflower": {
+  "author": "Fir0002",
+  "file": "https://commons.wikimedia.org/wiki/File:Sunflower_sky_backdrop.jpg",
+  "license": "GFDL 1.2"
+ },
+ "tennisball": {
+  "author": "Miscellaneous contributor",
+  "file": "https://commons.wikimedia.org/wiki/File:Closeup_of_a_tennis_ball_(2).jpg",
+  "license": "CC0"
+ },
  "tesla": {
   "author": "Napoleon Sarony",
   "file": "https://commons.wikimedia.org/wiki/File:Tesla_circa_1890.jpeg",
   "license": "Public domain"
  },
+ "tomholland": {
+  "author": "PhilipRomano",
+  "file": "https://commons.wikimedia.org/wiki/File:TomHolland-byPhilipRomano.jpg",
+  "license": "CC BY-SA 4.0"
+ },
  "ummkulthum": {
   "author": "Production company",
   "file": "https://commons.wikimedia.org/wiki/File:Umm_Kulthum_as_Fatimah.jpg",
   "license": "Public domain"
+ },
+ "verstappen": {
+  "author": "Steffen Prößdorf",
+  "file": "https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3973_by_Stepro_(medium_crop).jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "weeknd": {
+  "author": "Brian Ziff",
+  "file": "https://commons.wikimedia.org/wiki/File:The_Weeknd_Portrait_by_Brian_Ziff.jpg",
+  "license": "CC BY-SA 4.0"
  },
  "zaha": {
   "author": "Columbia GSAPP",
@@ -114,9 +324,24 @@
   "file": "https://commons.wikimedia.org/wiki/File:Plains_Zebra_Equus_quagga_cropped.jpg",
   "license": "GFDL 1.2"
  },
- "zidane": {
-  "author": "Hadi Abyar",
-  "file": "https://commons.wikimedia.org/wiki/File:Zinedine_Zidane_by_Tasnim_03.jpg",
-  "license": "CC BY 4.0"
+ "zendaya": {
+  "author": "PhilipRomano",
+  "file": "https://commons.wikimedia.org/wiki/File:Zendaya-byPhilipRomano.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ "zewail": {
+  "author": "Douglas A. Lockard",
+  "file": "https://commons.wikimedia.org/wiki/File:Ahmed_Zewail_HD2009_Othmer_Gold_Medal_portrait.JPG",
+  "license": "CC BY-SA 3.0"
+ },
+ "ziyech": {
+  "author": "Кирилл Венедиктов",
+  "file": "https://commons.wikimedia.org/wiki/File:Hakim_Ziyech_2021.jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ "zuckerberg": {
+  "author": "The White House",
+  "file": "https://commons.wikimedia.org/wiki/File:P20260929DT-1655_(55561811540)_(cropped_2).jpg",
+  "license": "Public domain"
  }
 }

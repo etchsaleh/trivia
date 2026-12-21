@@ -19,6 +19,14 @@ const COUNTRIES = {
   egypt: 'Egypt',
   iceland: 'Iceland',
   cyprus: 'Cyprus',
+  vietnam: 'Vietnam',
+  greece: 'Greece',
+  tunisia: 'Tunisia',
+  jordan: 'Jordan',
+  uae: 'United Arab Emirates',
+  yemen: 'Yemen',
+  kyrgyzstan: 'Kyrgyzstan',
+  mongolia: 'Mongolia',
 }
 
 const require = createRequire(import.meta.url)

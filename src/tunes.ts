@@ -138,6 +138,15 @@ Object.assign(TUNES, {
     notes: rep('B3 E4:1.5 G4:.5 F#4 E4:2 B4 A4:3 F#4:3 E4:1.5 G4:.5 F#4 D#4:2 F4 B3:3 R:2', 2),
     accomp: rep('R:1 E3:6 E3:6 B2:6 E3:5 R:2', 2),
   },
+  tetris: {
+    id: 'tetris',
+    bpm: 150,
+    voice: 'lead',
+    notes:
+      'E5:1 B4:.5 C5:.5 D5:1 C5:.5 B4:.5 A4:1 A4:.5 C5:.5 E5:1 D5:.5 C5:.5 B4:1.5 C5:.5 D5:1 E5:1 C5:1 A4:1 A4:2 R:.5 ' +
+      'D5:1.5 F5:.5 A5:1 G5:.5 F5:.5 E5:1.5 C5:.5 E5:1 D5:.5 C5:.5 B4:1 B4:.5 C5:.5 D5:1 E5:1 C5:1 A4:1 A4:2',
+    accomp: rep('E2:.5 E3:.5', 8) + ' ' + rep('A2:.5 A3:.5', 8) + ' ' + rep('D2:.5 D3:.5', 8) + ' ' + rep('E2:.5 E3:.5', 4) + ' ' + rep('A2:.5 A3:.5', 4),
+  },
   nokia: {
     id: 'nokia',
     bpm: 180,
