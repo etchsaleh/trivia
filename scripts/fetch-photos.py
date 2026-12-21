@@ -7,6 +7,7 @@ Author and licence for every image go to src/assets/photos/CREDITS.md.
 
 Run: python3 scripts/fetch-photos.py            (skips photos already saved)
      python3 scripts/fetch-photos.py --force     (downloads everything again)
+     python3 scripts/fetch-photos.py --only=a,b  (just these ids)
 Needs Pillow, and network access to en.wikipedia.org, commons.wikimedia.org
 and upload.wikimedia.org.
 """
@@ -30,27 +31,68 @@ MAX_SIDE = 560
 QUALITY = 72
 
 PHOTOS = {
-    # Famous faces (blurred until the answer)
-    'messi': 'Lionel Messi',
-    'ronaldo': 'Cristiano Ronaldo',
-    'salah': 'Mohamed Salah',
-    'einstein': 'Albert Einstein',
-    'shakira': 'Shakira',
-    'jackiechan': 'Jackie Chan',
-    'mrbean': 'Rowan Atkinson',
-    'zidane': 'Zinedine Zidane',
-    'oprah': 'Oprah Winfrey',
-    'mercury': 'Freddie Mercury',
+    # Faces (cropped until the answer)
     'tesla': 'Nikola Tesla',
     'zaha': 'Zaha Hadid',
-    'malala': 'Malala Yousafzai',
     'ummkulthum': 'Umm Kulthum',
-    'neymar': 'Neymar',
-    'jobs': 'Steve Jobs',
+    # Famous faces v2: known, but not instantly (no global megastars)
+    'malek': 'Rami Malek',
+    'mahrez': 'Riyad Mahrez',
+    'ajram': 'Nancy Ajram',
+    'hakimi': 'Achraf Hakimi',
+    'amrdiab': 'Amr Diab',
+    'jabeur': 'Ons Jabeur',
+    'ramyyoussef': 'Ramy Youssef',
+    'kadim': 'Kadim Al Sahir',
+    'elissa': 'Elissa (singer)',
+    'mofarah': 'Mo Farah',
+    'zewail': 'Ahmed Zewail',
+    'mahfouz': 'Naguib Mahfouz',
+    'abdelhalim': 'Abdel Halim Hafez',
+    'fatenhamama': 'Faten Hamama',
+    'farid': 'Farid al-Atrash',
+    'soad': 'Soad Hosny',
+    'bounou': 'Yassine Bounou',
+    'henedy': 'Mohamed Henedy',
+    'adelemam': 'Adel Emam',
+    'mounir': 'Mohamed Mounir',
+    'helmy': 'Ahmed Helmy',
+    'menamassoud': 'Mena Massoud',
+    'khabib': 'Khabib Nurmagomedov',
+    'omarabdulrahman': 'Omar Abdulrahman',
+    'aldawsari': 'Salem Al-Dawsari',
+    'fairuz': 'Fairuz',
+    'ziyech': 'Hakim Ziyech',
+    'rachidtaha': 'Rachid Taha',
+    # International faces: well known, not megastars
+    'cillian': 'Cillian Murphy',
+    'pascal': 'Pedro Pascal',
+    'zendaya': 'Zendaya',
+    'pugh': 'Florence Pugh',
+    'chalamet': 'Timothée Chalamet',
+    'tomholland': 'Tom Holland',
+    'haaland': 'Erling Haaland',
+    'verstappen': 'Max Verstappen',
+    'hamilton': 'Lewis Hamilton',
+    'dualipa': 'Dua Lipa',
+    'eilish': 'Billie Eilish',
+    'weeknd': 'The Weeknd',
+    'sheeran': 'Ed Sheeran',
+    'biles': 'Simone Biles',
+    'djokovic': 'Novak Djokovic',
+    'nadal': 'Rafael Nadal',
+    'zuckerberg': 'Mark Zuckerberg',
+    'bezos': 'Jeff Bezos',
+    'keanu': 'Keanu Reeves',
+    'modric': 'Luka Modrić',
+    'adele': 'Adele',
+    'attenborough': 'David Attenborough',
+    'ramsay': 'Gordon Ramsay',
+    'rowling': 'J. K. Rowling',
+    'gaga': 'Lady Gaga',
     # Close-ups (a small window of the photo)
     'strawberry': 'Strawberry',
     'pineapple': 'Pineapple',
-    'kiwi': 'Kiwifruit',
     'pomegranate': 'Pomegranate',
     'zebra': 'Zebra',
     'peacock': 'Indian peafowl',
@@ -63,7 +105,6 @@ PHOTOS = {
     'rubik': "Rubik's Cube",
     'owl': 'Barn owl',
     'tennisball': 'Tennis ball',
-    'okra': 'Okra',
     # Places
     'petra': 'Petra',
     'machupicchu': 'Machu Picchu',
@@ -104,7 +145,6 @@ PHOTOS = {
     'bisht': 'Bisht (clothing)',
     'camel': 'Dromedary',
     'elephant': 'African bush elephant',
-    'kiwiplant': 'Kiwifruit',
     'overlook': 'Timberline Lodge',
     'omarsharif': 'Omar Sharif',
     'neyadi': 'Sultan Al Neyadi',
@@ -166,6 +206,9 @@ def main():
     have = lambda k: os.path.exists(os.path.join(OUT, f'{k}.jpg'))
     # Anything missing its photo or its credit line gets (re)looked up.
     wanted = {k: v for k, v in PHOTOS.items() if force or not have(k) or k not in credits}
+    only = next((a.split('=', 1)[1].split(',') for a in sys.argv if a.startswith('--only=')), None)
+    if only:
+        wanted = {k: v for k, v in wanted.items() if k in only}
 
     # 1. Article -> lead image file name (50 titles per request).
     files = {}

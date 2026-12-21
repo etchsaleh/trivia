@@ -6,11 +6,11 @@ A board works when every tier feels different. Players should *earn* 600 points.
 
 | Tier | Target | Test it like this |
 | --- | --- | --- |
-| **200** | About 2 in 3 groups get it, after a moment of thought | Most adults have met the fact, but the question doesn't hand it to them |
-| **400** | About 1 in 3 groups | Needs specific knowledge, or connecting two things you know |
-| **600** | About 1 in 6 groups | A stumper, but fair: when the answer is shown, people say "oh!", not "how would anyone know that?" |
+| **200** | About 1 in 2 groups get it, after real thought | A keen quizzer knows it; a casual player has to reason it out |
+| **400** | About 1 in 4 groups | Needs specific knowledge, or connecting two things you know |
+| **600** | About 1 in 8 groups | A stumper, but fair: when the answer is shown, people say "oh!", not "how would anyone know that?" |
 
-If a question could be answered by a child, it's not a 200, it's a warm-up: cut it.
+If a question could be answered by a child, cut it. Aim for 8 questions per tier, so a pack plays differently each game.
 
 ## Make it interesting, not just hard
 
