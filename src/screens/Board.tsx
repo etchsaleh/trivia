@@ -71,6 +71,10 @@ export function Board({ state, dispatch, undo, canUndo, onQuit }: Props) {
     <main className="screen board-screen" style={teamStyle(state.turn)}>
       <header className="board-top">
         <Scoreboard teams={state.teams} turn={state.turn} onAdjust={(team, delta) => dispatch({ type: 'adjust', team, delta })} />
+        <p className="turn-banner" aria-live="polite" key={`turn-${state.turn}`}>
+          <strong>{t('turnOf', { team: state.teams[state.turn].name })}</strong>
+          <span>{t('pickQuestion')}</span>
+        </p>
         <div className="board-tools">
           <button className="iconbtn" onClick={undo} disabled={!canUndo} aria-label={t('undo')}>
             <Icon name="undo" />
@@ -80,11 +84,6 @@ export function Board({ state, dispatch, undo, canUndo, onQuit }: Props) {
           </button>
         </div>
       </header>
-
-      <p className="turn-banner" aria-live="polite" key={`turn-${state.turn}`}>
-        <strong>{t('turnOf', { team: state.teams[state.turn].name })}</strong>
-        <span>{t('pickQuestion')}</span>
-      </p>
 
       <div className="board" data-n={state.picks.length}>
         {state.picks.map((packId, pi) => {

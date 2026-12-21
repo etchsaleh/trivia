@@ -18,6 +18,7 @@ function aspect(art: Art): number {
     const s = SHAPES[art.shape]
     return s ? Math.max(0.5, Math.min(2, s.box[2] / s.box[3])) : 1
   }
+  if ('src' in art && art.ratio) return art.ratio
   return 4 / 3
 }
 
