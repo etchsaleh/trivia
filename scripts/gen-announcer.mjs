@@ -66,6 +66,26 @@ const HOST = {
   winner: ['And we have our winners! What a game!', "Give it up for tonight's champions!"],
 }
 
+/** Years said the way people say them: 1956 → "nineteen fifty-six", 2006 → "two thousand six",
+ *  2022 → "twenty twenty-two", 1960s → "nineteen sixties". Left as digits, the voice can read a
+ *  year as a plain number ("one thousand nine hundred…"). */
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+const TEENS = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
+const below100 = (n) => (n < 10 ? ONES[n] : n < 20 ? TEENS[n - 10] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''))
+const plural = (w) => (w.endsWith('y') ? w.slice(0, -1) + 'ies' : w + 's')
+function sayYear(y, decade) {
+  const hi = Math.floor(y / 100)
+  const lo = y % 100
+  if (decade) return `${below100(hi)} ${lo ? plural(below100(lo)) : 'hundreds'}`
+  if (y >= 2000 && y < 2010) return lo ? `two thousand ${ONES[lo]}` : 'two thousand'
+  if (lo === 0) return `${below100(hi)} hundred`
+  if (lo < 10) return `${below100(hi)} oh ${ONES[lo]}`
+  return `${below100(hi)} ${below100(lo)}`
+}
+const spokenYears = (text) =>
+  text.replace(/\b(1[0-9]{3}|20[0-9]{2})(s?)\b/g, (_, y, s) => sayYear(Number(y), s === 's'))
+
 /** Plain text with "…" pauses → SSML. */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const ssml = (text) =>
@@ -117,9 +137,9 @@ for (const p of PACKS)
     const intro = pick(INTRO[q.points], q.id)
     const body = q.q?.en ?? pick(PROMPT[q.kind] ?? PROMPT.text, q.id + 'p')
     const sum = fnv1a(`${q.q?.en ?? ''}|${q.a.en}`)
-    jobs.push({ path: `q/${q.id}.mp3`, bank: p.id, kind: 'q', id: q.id, sum, text: `${intro} ${body}` })
+    jobs.push({ path: `q/${q.id}.mp3`, bank: p.id, kind: 'q', id: q.id, sum, text: spokenYears(`${intro} ${body}`) })
     if (q.kind !== 'order')
-      jobs.push({ path: `a/${q.id}.mp3`, bank: p.id, kind: 'a', id: q.id, sum, text: pick(ANSWER, q.id + 'a').replace('{a}', q.a.en) })
+      jobs.push({ path: `a/${q.id}.mp3`, bank: p.id, kind: 'a', id: q.id, sum, text: spokenYears(pick(ANSWER, q.id + 'a').replace('{a}', q.a.en)) })
   }
 for (const [name, lines] of Object.entries(HOST))
   lines.forEach((text, i) => jobs.push({ path: `host/${name}-${i}.mp3`, bank: 'host', kind: 'host', id: name, sum: fnv1a(text), text }))
