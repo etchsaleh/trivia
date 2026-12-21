@@ -6,7 +6,7 @@ import { blackWhiteFlags, countryShapes, dotOnTheMap, flagFragments, landmarks, 
 import { egyptGeneral, egyptMusic, egyptScreen } from './egypt'
 import { actIt, actMovies, actShows, describeIt, drawIt } from './play'
 import { capitals, didYouKnow, startsWith } from './more'
-import { famousFaces, logos, zoomIn } from './photos'
+import { famousFaces, zoomIn } from './photos'
 import { closest, inOrder, theLink, whoAmI } from './puzzles'
 import { anime, animals, cars, food, football, general, geography, gulf, history, movies, science, space } from './trivia'
 
@@ -19,7 +19,6 @@ export const PACKS: Pack[] = [
   general,
   didYouKnow,
   capitals,
-  logos,
   famousFaces,
   zoomIn,
   startsWith,

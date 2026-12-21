@@ -2,9 +2,8 @@ import { packQ, t } from './helpers'
 import type { L } from '../types'
 
 /*
- * Photo rounds: real photos and logos from Wikimedia Commons / Wikipedia (credits in
- * src/assets/photos/CREDITS.md and src/assets/logos/CREDITS.md; refresh with
- * scripts/fetch-photos.py and scripts/fetch-logos.py). Logos are trademarks of their owners.
+ * Photo rounds: real photos from Wikimedia Commons (credits in src/assets/photos/CREDITS.md;
+ * refresh with scripts/fetch-photos.py).
  */
 import einstein from '../assets/photos/einstein.jpg'
 import golfball from '../assets/photos/golfball.jpg'
@@ -29,39 +28,13 @@ import zaha from '../assets/photos/zaha.jpg'
 import zebra from '../assets/photos/zebra.jpg'
 import zidane from '../assets/photos/zidane.jpg'
 
-import airbnb from '../assets/logos/airbnb.svg'
-import apple from '../assets/logos/apple.svg'
-import chanel from '../assets/logos/chanel.svg'
-import chrome from '../assets/logos/chrome.svg'
-import dropbox from '../assets/logos/dropbox.svg'
-import instagram from '../assets/logos/instagram.svg'
-import mastercard from '../assets/logos/mastercard.svg'
-import mcdonalds from '../assets/logos/mcdonalds.svg'
-import netflix from '../assets/logos/netflix.svg'
-import nike from '../assets/logos/nike.svg'
-import pepsi from '../assets/logos/pepsi.svg'
-import playstation from '../assets/logos/playstation.svg'
-import shell from '../assets/logos/shell.svg'
-import snapchat from '../assets/logos/snapchat.svg'
-import spotify from '../assets/logos/spotify.svg'
-import starbucks from '../assets/logos/starbucks.svg'
-import whatsapp from '../assets/logos/whatsapp.svg'
-import youtube from '../assets/logos/youtube.svg'
 
 const WHO = t('من هذا؟', 'Who is this?')
 const WHAT = t('صورة مقرّبة جدًا. ما هذا؟', 'A very close close-up. What is it?')
-const LOGO = t('شعار أي ماركة هذا؟', 'Whose logo is this?')
 
 type Crop = [number, number, number]
 const face = (points: 200 | 400 | 600, src: string, ratio: number, crop: Crop, a: L) => ({ points, q: WHO, art: { src, ratio }, mask: { crop }, a })
 const zoom = (points: 200 | 400 | 600, src: string, ratio: number, crop: Crop, a: L) => ({ points, q: WHAT, art: { src, ratio }, mask: { crop }, a })
-const logo = (points: 200 | 400 | 600, src: string, a: L, mono = false) => ({
-  points,
-  q: LOGO,
-  art: { src, ratio: 1, contain: true },
-  ...(mono ? { mask: { mono: true as const } } : {}),
-  a,
-})
 
 export const famousFaces = packQ(
   {
@@ -110,37 +83,5 @@ export const zoomIn = packQ(
     zoom(400, pomegranate, 1.509, [38, 45, 14], t('رمان', 'A pomegranate')),
     zoom(600, golfball, 1.333, [60, 28, 12], t('كرة غولف', 'A golf ball')),
     zoom(600, peacock, 0.666, [10, 55, 22], t('ذيل طاووس', "A peacock's tail")),
-  ],
-)
-
-export const logos = packQ(
-  {
-    id: 'logos',
-    group: 'general',
-    kind: 'picture',
-    hue: 330,
-    glyph: '🏷️',
-    name: t('خمّن الشعار', 'Guess the logo'),
-    blurb: t('شعار بلا اسم. ما الماركة؟', 'A logo without the name. Which brand?'),
-  },
-  [
-    logo(200, apple, t('أبل', 'Apple')),
-    logo(200, mcdonalds, t('ماكدونالدز', "McDonald's")),
-    logo(200, nike, t('نايكي', 'Nike')),
-    logo(200, whatsapp, t('واتساب', 'WhatsApp')),
-    logo(200, youtube, t('يوتيوب', 'YouTube')),
-    logo(200, instagram, t('إنستغرام', 'Instagram')),
-    logo(400, starbucks, t('ستاربكس', 'Starbucks')),
-    logo(400, shell, t('شل', 'Shell')),
-    logo(400, snapchat, t('سناب شات', 'Snapchat')),
-    logo(400, chrome, t('جوجل كروم', 'Google Chrome')),
-    logo(400, spotify, t('سبوتيفاي', 'Spotify')),
-    logo(400, mastercard, t('ماستركارد', 'Mastercard')),
-    logo(600, airbnb, t('إير بي إن بي', 'Airbnb')),
-    logo(600, chanel, t('شانيل', 'Chanel')),
-    logo(600, dropbox, t('دروب بوكس', 'Dropbox')),
-    logo(600, playstation, t('بلايستيشن', 'PlayStation')),
-    logo(600, pepsi, t('بيبسي (بالأبيض والأسود)', 'Pepsi (in black and white)'), true),
-    logo(600, netflix, t('نتفليكس (بالأبيض والأسود)', 'Netflix (in black and white)'), true),
   ],
 )

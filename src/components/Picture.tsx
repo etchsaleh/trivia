@@ -52,7 +52,7 @@ function ArtView({ art }: { art: Art }) {
       </svg>
     )
   }
-  return <img className={`art art--img ${art.contain ? 'art--contain' : ''}`} src={art.src} alt="" draggable={false} />
+  return <img className="art art--img" src={art.src} alt="" draggable={false} />
 }
 
 /** A regional map: every country drawn, one highlighted, or a pin at [lon, lat]. */
