@@ -5,6 +5,7 @@ import { hitSongs, screenThemes } from './music'
 import { blackWhiteFlags, countryShapes, dotOnTheMap, flagFragments, landmarks, minimalPosters, onTheMap } from './pictures'
 import { egyptGeneral, egyptMusic, egyptScreen } from './egypt'
 import { actIt, actMovies, actShows, describeIt, drawIt } from './play'
+import { capitals, didYouKnow, logos, startsWith } from './more'
 import { closest, inOrder, theLink, whoAmI } from './puzzles'
 import { anime, animals, cars, food, football, general, geography, gulf, history, movies, science, space } from './trivia'
 
@@ -15,6 +16,10 @@ import { anime, animals, cars, food, football, general, geography, gulf, history
  */
 export const PACKS: Pack[] = [
   general,
+  didYouKnow,
+  capitals,
+  logos,
+  startsWith,
   actMovies,
   egyptScreen,
   onTheMap,
