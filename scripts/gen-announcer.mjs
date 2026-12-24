@@ -118,7 +118,7 @@ async function tts(text) {
 // ---- Load the question packs (TypeScript) through esbuild. ----
 const bundle = join(tmpdir(), `sahra-packs-${process.pid}.mjs`)
 await build({
-  entryPoints: ['src/packs/index.ts'],
+  entryPoints: ['scripts/announcer-entry.ts'],
   bundle: true,
   format: 'esm',
   platform: 'node',
@@ -127,7 +127,7 @@ await build({
   define: { 'import.meta.env.DEV': 'false', 'import.meta.env.PROD': 'true' },
   loader: { '.jpg': 'empty', '.png': 'empty', '.svg': 'empty' },
 })
-const { PACKS } = await import(bundle)
+const { PACKS, ADLIBS } = await import(bundle)
 
 // ---- Build the job list. ----
 const jobs = []
@@ -141,7 +141,9 @@ for (const p of PACKS)
     if (q.kind !== 'order')
       jobs.push({ path: `a/${q.id}.mp3`, bank: p.id, kind: 'a', id: q.id, sum, text: spokenYears(pick(ANSWER, q.id + 'a').replace('{a}', q.a.en)) })
   }
-for (const [name, lines] of Object.entries(HOST))
+// Host banter (src/adlibs.ts): the English side of each quip, under its moment's name.
+const QUIPS = Object.fromEntries(Object.entries(ADLIBS).map(([m, lines]) => [m, lines.map((l) => l.en)]))
+for (const [name, lines] of Object.entries({ ...HOST, ...QUIPS }))
   lines.forEach((text, i) => jobs.push({ path: `host/${name}-${i}.mp3`, bank: 'host', kind: 'host', id: name, sum: fnv1a(text), text }))
 
 const recPath = `${SRC}/recorded.json`

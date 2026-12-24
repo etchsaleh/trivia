@@ -80,6 +80,10 @@ async function play(key: string) {
     src.connect(a.destination)
     src.start()
     current = src
+    // Clear it once it ends, so a waiting quip knows the coast is clear.
+    src.addEventListener('ended', () => {
+      if (current === src) current = null
+    })
   } catch {
     /* missing file or no audio on this device: stay quiet */
   }
@@ -118,4 +122,19 @@ export function hush() {
     /* already ended */
   }
   current = null
+}
+
+/**
+ * A quip (host banter). It never cuts Brian off: if he is still talking it waits for him to
+ * finish, and is dropped if something else (a new question, a hush) comes first.
+ */
+export async function sayQuip(moment: string, index: number) {
+  const key = `host/${moment}-${index}`
+  if (!(await loadAnnouncer())?.clips?.[key]) return
+  const busy = current
+  if (!busy) return void play(key)
+  const mine = turn
+  busy.addEventListener('ended', () => {
+    if (mine === turn && (!current || current === busy)) void play(key)
+  })
 }

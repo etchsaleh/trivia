@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGame } from './game/useGame'
 import { useI18n } from './i18n'
 import { Board } from './screens/Board'
@@ -10,6 +10,8 @@ import { Results } from './screens/Results'
 import { Setup } from './screens/Setup'
 import { Store } from './screens/Store'
 import { sayHost } from './announcer'
+import { momentAfterPlay, quip } from './banter'
+import { HostQuip } from './components/HostQuip'
 import { setSoundEnabled } from './sound'
 import { useWallet } from './store/wallet'
 
@@ -48,6 +50,21 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [view, state.phase])
   useWakeLock(view === 'game' && (state.phase === 'board' || state.phase === 'final'))
+
+  // After each question, the host may have something to say about it.
+  const plays = state.log?.length ?? 0
+  const seen = useRef(plays)
+  useEffect(() => {
+    const grew = plays > seen.current
+    seen.current = plays
+    if (!grew || view !== 'game' || state.phase !== 'board') return
+    const m = momentAfterPlay(state)
+    // A beat after the board comes back, so it lands as a reaction.
+    if (m) {
+      const id = setTimeout(() => quip(m, lang, state.settings), 500)
+      return () => clearTimeout(id)
+    }
+  }, [plays])
 
   const goHome = () => setView('home')
   const quit = () => {
@@ -110,6 +127,7 @@ export default function App() {
   return (
     <>
       {screen}
+      <HostQuip />
       <Store open={store} onClose={() => setStore(false)} reason={t('outOfGames')} onBought={startBoard} />
     </>
   )
