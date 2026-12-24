@@ -1,14 +1,12 @@
-import { pickQuip, QUIP_EVENT, type Moment } from './adlibs'
+import { pickQuip, type Moment } from './adlibs'
 import { sayQuip } from './announcer'
 import type { GameState, Lang, Settings } from './types'
 
-/** Maybe say something about this moment: a caption for everyone, Brian's voice in English games. */
+/** Maybe say something about this moment, in Brian's voice (English games, announcer on). */
 export function quip(moment: Moment, lang: Lang, settings: Settings) {
-  if (!settings.banter) return
-  const q = pickQuip(moment, lang)
-  if (!q) return
-  window.dispatchEvent(new CustomEvent(QUIP_EVENT, { detail: q }))
-  if (settings.announcer && lang === 'en') void sayQuip(q.moment, q.index)
+  if (!settings.banter || !settings.announcer || lang !== 'en') return
+  const index = pickQuip(moment)
+  if (index !== null) void sayQuip(moment, index)
 }
 
 const leaders = (scores: number[]) => {

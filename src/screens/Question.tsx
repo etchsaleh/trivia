@@ -176,7 +176,7 @@ export function Question({ state, dispatch }: Props) {
             stealTune.current = null
             dispatch({ type: 'award', team })
           },
-          (pb ? pb.duration : 2) * 1000 + 400,
+          (pb ? pb.duration : 2) * 1000 + 250,
         )
         stealTune.current = { pb, timer }
         return

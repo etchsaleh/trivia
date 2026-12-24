@@ -139,7 +139,7 @@ export interface Settings {
   finalRound: boolean
   /** Brian reads questions and answers aloud (English games). */
   announcer: boolean
-  /** The host chips in with a quip now and then (a caption, and Brian's voice when he's on). */
+  /** Brian chips in with a quip now and then (needs the announcer). */
   banter: boolean
 }
 

@@ -11,7 +11,6 @@ import { Setup } from './screens/Setup'
 import { Store } from './screens/Store'
 import { sayHost } from './announcer'
 import { momentAfterPlay, quip } from './banter'
-import { HostQuip } from './components/HostQuip'
 import { setSoundEnabled } from './sound'
 import { useWallet } from './store/wallet'
 
@@ -127,7 +126,6 @@ export default function App() {
   return (
     <>
       {screen}
-      <HostQuip />
       <Store open={store} onClose={() => setStore(false)} reason={t('outOfGames')} onBought={startBoard} />
     </>
   )

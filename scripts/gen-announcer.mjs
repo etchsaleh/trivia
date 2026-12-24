@@ -141,9 +141,8 @@ for (const p of PACKS)
     if (q.kind !== 'order')
       jobs.push({ path: `a/${q.id}.mp3`, bank: p.id, kind: 'a', id: q.id, sum, text: spokenYears(pick(ANSWER, q.id + 'a').replace('{a}', q.a.en)) })
   }
-// Host banter (src/adlibs.ts): the English side of each quip, under its moment's name.
-const QUIPS = Object.fromEntries(Object.entries(ADLIBS).map(([m, lines]) => [m, lines.map((l) => l.en)]))
-for (const [name, lines] of Object.entries({ ...HOST, ...QUIPS }))
+// Host banter (src/adlibs.ts): each quip under its moment's name.
+for (const [name, lines] of Object.entries({ ...HOST, ...ADLIBS }))
   lines.forEach((text, i) => jobs.push({ path: `host/${name}-${i}.mp3`, bank: 'host', kind: 'host', id: name, sum: fnv1a(text), text }))
 
 const recPath = `${SRC}/recorded.json`

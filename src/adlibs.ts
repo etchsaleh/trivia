@@ -1,8 +1,7 @@
 /**
  * Host banter: short quips for moments in the game (a steal, a new leader, nobody knowing).
- * Only some moments get one, so they stay a surprise. Each quip shows as a caption in the game's
- * language, and Brian says the English one when the announcer is on. The English lines are
- * recorded by scripts/gen-announcer.mjs as host clips named `<moment>-<index>`.
+ * Only some moments get one, so they stay a surprise. Brian says them in English games when the
+ * announcer is on; they are recorded by scripts/gen-announcer.mjs as host clips `<moment>-<index>`.
  */
 export type Moment =
   | 'correct'
@@ -22,87 +21,85 @@ export type Moment =
   | 'pow_shield'
   | 'pow_swap'
 
-type Line = { en: string; ar: string }
-
-export const ADLIBS: Record<Moment, Line[]> = {
+export const ADLIBS: Record<Moment, string[]> = {
   correct: [
-    { en: 'Correct! Nicely done.', ar: 'صح! برافو عليكم' },
-    { en: 'Too easy for you!', ar: 'سهلة عليكم!' },
-    { en: 'Big brain energy!', ar: 'إيه العبقرية دي!' },
-    { en: 'Textbook!', ar: 'بالضبط كده!' },
-    { en: "Yes! That's the one.", ar: 'هي دي!' },
+    'Correct! Nicely done.',
+    'Too easy for you!',
+    'Big brain energy!',
+    'Textbook!',
+    "Yes! That's the one.",
   ],
   genius: [
-    { en: 'Six hundred points… are you a genius?', ar: '٦٠٠ نقطة… إنتو عباقرة؟' },
-    { en: 'Wow! I did not think anyone would get that!', ar: 'معقول! ما توقعتش حد يعرفها' },
-    { en: "Okay… who's been studying?", ar: 'مين كان بيذاكر؟' },
-    { en: 'Unbelievable! Take a bow!', ar: 'تستاهلوا التصفيق!' },
+    'Six hundred points… are you a genius?',
+    'Wow! I did not think anyone would get that!',
+    "Okay… who's been studying?",
+    'Unbelievable! Take a bow!',
   ],
   nobody: [
-    { en: 'Nobody? Not a single one?', ar: 'ولا حد؟ ولا فريق واحد؟' },
-    { en: 'Tough crowd tonight…', ar: 'الجمهور صعب الليلة…' },
-    { en: "Don't worry… I didn't know it either.", ar: 'ولا يهمكم… حتى أنا ما كنتش أعرفها' },
-    { en: "Oof. Let's pretend that never happened.", ar: 'يلا ننسى إنها حصلت' },
-    { en: 'And the points go… nowhere!', ar: 'والنقط راحت… على ولا حد!' },
+    'Nobody? Not a single one?',
+    'Tough crowd tonight…',
+    "Don't worry… I didn't know it either.",
+    "Oof. Let's pretend that never happened.",
+    'And the points go… nowhere!',
   ],
   stolen: [
-    { en: 'Daylight robbery!', ar: 'سرقة في عز الضهر!' },
-    { en: 'Snatched! Right from under their noses!', ar: 'خطفوها من تحت مناخيرهم!' },
-    { en: 'Ooh… that has to hurt!', ar: 'آه… دي توجع!' },
-    { en: 'Finders keepers!', ar: 'اللي يلاقي حاجة ياخدها!' },
+    'Daylight robbery!',
+    'Snatched! Right from under their noses!',
+    'Ooh… that has to hurt!',
+    'Finders keepers!',
   ],
   lead: [
-    { en: 'And we have a new leader!', ar: 'عندنا متصدر جديد!' },
-    { en: 'Change at the top!', ar: 'تغيير على القمة!' },
-    { en: 'The tables have turned!', ar: 'الترابيزة اتقلبت!' },
-    { en: "Look who's on top now!", ar: 'شوفوا مين فوق دلوقتي!' },
+    'And we have a new leader!',
+    'Change at the top!',
+    'The tables have turned!',
+    "Look who's on top now!",
   ],
   tie: [
-    { en: 'All square at the top!', ar: 'تعادل على القمة!' },
-    { en: "It's neck and neck!", ar: 'راس براس!' },
-    { en: 'Dead even! This is getting tense…', ar: 'متساويين! الجو بقى سخن…' },
+    'All square at the top!',
+    "It's neck and neck!",
+    'Dead even! This is getting tense…',
   ],
   streak: [
-    { en: 'Three in a row! Somebody stop them!', ar: 'تلاتة ورا بعض! حد يوقفهم!' },
-    { en: "They're on fire!", ar: 'نار يا حبيبي نار!' },
-    { en: 'Hat trick! Is anyone else playing?', ar: 'هاتريك! في حد تاني بيلعب؟' },
+    'Three in a row! Somebody stop them!',
+    "They're on fire!",
+    'Hat trick! Is anyone else playing?',
   ],
   runaway: [
-    { en: 'Is this even a contest anymore?', ar: 'هي دي لسه مسابقة؟' },
-    { en: "Somebody call for help… it's a runaway!", ar: 'حد ينقذ الباقيين!' },
-    { en: 'The others need a miracle!', ar: 'الباقيين محتاجين معجزة!' },
+    'Is this even a contest anymore?',
+    "Somebody call for help… it's a runaway!",
+    'The others need a miracle!',
   ],
   halfway: [
-    { en: "We're halfway there!", ar: 'وصلنا لنص اللعبة!' },
-    { en: 'Half the board gone… plenty still to play for!', ar: 'نص اللوحة خلص… ولسه الفرصة موجودة!' },
+    "We're halfway there!",
+    'Half the board gone… plenty still to play for!',
   ],
   last: [
-    { en: 'Last question on the board… make it count!', ar: 'آخر سؤال في اللوحة… ركّزوا!' },
-    { en: 'This is the last one… everything on the line!', ar: 'آخر واحد… كل حاجة على المحك!' },
+    'Last question on the board… make it count!',
+    'This is the last one… everything on the line!',
   ],
   pow_call: [
-    { en: "Phone a friend! I hope they're awake…", ar: 'اتصل بصديق! يا رب يكون صاحي…' },
-    { en: 'Calling for backup!', ar: 'طلب نجدة!' },
+    "Phone a friend! I hope they're awake…",
+    'Calling for backup!',
   ],
   pow_twice: [
-    { en: 'Two answers… hedging your bets!', ar: 'إجابتين… لعب على المضمون!' },
-    { en: 'Two shots at it? Fair enough!', ar: 'فرصتين؟ ماشي!' },
+    'Two answers… hedging your bets!',
+    'Two shots at it? Fair enough!',
   ],
   pow_pit: [
-    { en: 'The Pit! Ruthless!', ar: 'الحفرة! من غير رحمة!' },
-    { en: "Ooh, The Pit… somebody's in trouble!", ar: 'الحفرة… في حد هيقع!' },
+    'The Pit! Ruthless!',
+    "Ooh, The Pit… somebody's in trouble!",
   ],
   pow_double: [
-    { en: 'Double or nothing! Bold move!', ar: 'يا دبل يا ولا حاجة! جرأة!' },
-    { en: 'Double points… feeling confident?', ar: 'نقط مضاعفة… واثقين؟' },
+    'Double or nothing! Bold move!',
+    'Double points… feeling confident?',
   ],
   pow_shield: [
-    { en: 'Shield up… playing it safe!', ar: 'الدرع شغّال… لعب آمن!' },
-    { en: 'Shields up! No risk here.', ar: 'درع! من غير مخاطرة' },
+    'Shield up… playing it safe!',
+    'Shields up! No risk here.',
   ],
   pow_swap: [
-    { en: 'A swap! Sneaky…', ar: 'تبديل! حركة ذكية…' },
-    { en: "Don't like that one? Swap it!", ar: 'ما عجبكوش؟ بدّلوه!' },
+    'A swap! Sneaky…',
+    "Don't like that one? Swap it!",
   ],
 }
 
@@ -126,22 +123,14 @@ export const CHANCE: Record<Moment, number> = {
   pow_swap: 0.5,
 }
 
-export interface Quip {
-  moment: Moment
-  index: number
-  text: string
-  at: number
-}
-
-export const QUIP_EVENT = 'sahra:quip'
 const lastIndex: Partial<Record<Moment, number>> = {}
 
 /** Pick a quip for a moment (or none, by its chance), never the same one twice running. */
-export function pickQuip(moment: Moment, lang: 'ar' | 'en', roll = Math.random()): Quip | null {
+export function pickQuip(moment: Moment, roll = Math.random()): number | null {
   if (roll >= CHANCE[moment]) return null
   const lines = ADLIBS[moment]
   let index = Math.floor(Math.random() * lines.length)
   if (lines.length > 1 && index === lastIndex[moment]) index = (index + 1) % lines.length
   lastIndex[moment] = index
-  return { moment, index, text: lines[index][lang], at: Date.now() }
+  return index
 }
