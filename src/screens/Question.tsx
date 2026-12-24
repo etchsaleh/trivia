@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { hasClip, hush, sayHost, sayQuestion } from '../announcer'
+import { quip } from '../banter'
 import { Band } from '../components/Band'
 import { TimerBar } from '../components/TimerBar'
 import { Confetti } from '../components/fx'
@@ -149,6 +150,7 @@ export function Question({ state, dispatch }: Props) {
     }
     sfx.power()
     dispatch({ type: 'power', id })
+    quip(`pow_${id}`, lang, state.settings)
   }
 
   const finishSteal = () => {
@@ -513,6 +515,7 @@ export function Question({ state, dispatch }: Props) {
                 onClick={() => {
                   sfx.power()
                   dispatch({ type: 'power', id: 'pit', target: i })
+                  quip('pow_pit', lang, state.settings)
                   setPitChooser(false)
                 }}
               >

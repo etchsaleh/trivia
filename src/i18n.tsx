@@ -91,6 +91,7 @@ const STRINGS = {
   hl_stumped: { ar: 'أعجز الجميع: {answer}', en: 'Stumped everyone: {answer}' },
   tapToStart: { ar: 'اضغط للبدء', en: 'Tap to start' },
   announcer: { ar: 'المذيع', en: 'Announcer' },
+  banter: { ar: 'تعليقات المذيع', en: 'Host banter' },
   readAloud: { ar: 'اقرأ بصوت', en: 'Read aloud' },
   stealTag: { ar: 'سرقة', en: 'steal' },
   powerOne: {

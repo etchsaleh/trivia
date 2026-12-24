@@ -51,6 +51,10 @@ export function SettingsPanel({ settings, onChange }: Props) {
         <span>{t('announcer')}</span>
         <input type="checkbox" className="switch" checked={settings.announcer} onChange={(e) => onChange({ announcer: e.target.checked })} />
       </label>
+      <label className="setting">
+        <span>{t('banter')}</span>
+        <input type="checkbox" className="switch" checked={settings.banter} onChange={(e) => onChange({ banter: e.target.checked })} />
+      </label>
       <div className="setting setting--stack">
         <p className="muted">{t('resetHistoryHint')}</p>
         <button
