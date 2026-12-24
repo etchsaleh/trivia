@@ -17,7 +17,7 @@ export const TUNES: Record<string, Tune> = {
   // Played when a team wins a steal: the opening of the song as a chiptune, dotted hora rhythm.
   havanagila: {
     id: 'havanagila',
-    bpm: 154,
+    bpm: 188,
     voice: 'lead',
     notes:
       'E4:1 E4:1.5 G#4:.5 F4:.5 E4:.5 G#4:1 G#4:1.5 B4:.5 A4:.5 G#4:.5 A4:1 A4:1.5 C5:.5 B4:.5 A4:.5 G#4:1 F4:.25 E4:.25 F4:.5 E4:2',
